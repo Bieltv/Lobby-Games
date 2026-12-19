@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
@@ -118,6 +119,9 @@
 
     <!-- Input oculto de fallback para navegadores sem File System Access API (ex: Firefox/Safari) -->
     <input type="file" id="fallbackFolderInput" webkitdirectory directory multiple class="hidden" aria-label="Selecionar pasta de jogos">
+    <!-- Inputs ocultos para adicionar arquivos HTML ou pastas direto no aplicativo -->
+    <input type="file" id="addHtmlFileInput" accept=".html,.htm,text/html" multiple class="hidden" aria-label="Selecionar arquivos HTML de jogos">
+    <input type="file" id="addFolderGameInput" webkitdirectory directory multiple class="hidden" aria-label="Selecionar pasta de jogo para salvar no app">
 
     <!-- ==================== CABEÇALHO FIXO ==================== -->
     <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/80 backdrop-blur-xl">
@@ -187,12 +191,21 @@
                         <span>Guia</span>
                     </button>
 
-                    <!-- Botão principal: Conectar pasta "jogos" -->
-                    <button id="connectFolderBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg shadow-violet-600/25 border border-violet-400/20 transition-all active:scale-95">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Botão secundário: Conectar pasta física "jogos" -->
+                    <button id="connectFolderBtn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800 hover:border-white/20 transition-all active:scale-95" title="Conectar ou sincronizar pasta física jogos">
+                        <svg class="w-4 h-4 shrink-0 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
                         </svg>
-                        <span id="connectBtnLabel">Conectar pasta "jogos"</span>
+                        <span id="connectBtnLabel" class="hidden sm:inline">Pasta "jogos"</span>
+                    </button>
+
+                    <!-- Botão principal: Adicionar jogo direto no aplicativo -->
+                    <button id="addGameBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg shadow-violet-600/25 border border-violet-400/20 transition-all active:scale-95">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Adicionar jogo</span>
                     </button>
                 </div>
             </div>
@@ -239,15 +252,18 @@
                         Sua central automática para jogos locais
                     </h2>
                     <p class="text-sm text-zinc-300 leading-relaxed">
-                        Clique em <strong class="text-white">Conectar pasta "jogos"</strong> e escolha a pasta do seu projeto (ou diretamente a pasta <code class="px-1.5 py-0.5 rounded bg-black/40 text-cyan-300 font-mono text-xs">jogos/</code>). O hub detecta automaticamente subpastas com <code class="px-1.5 py-0.5 rounded bg-black/40 text-zinc-200 font-mono text-xs">index.html</code> ou arquivos <code class="px-1.5 py-0.5 rounded bg-black/40 text-zinc-200 font-mono text-xs">.html</code> soltos e atualiza os cards sempre que um jogo novo entrar.
+                        Adicione arquivos <code class="px-1.5 py-0.5 rounded bg-black/40 text-zinc-200 font-mono text-xs">.html</code> ou pastas inteiras direto em <strong class="text-white">Adicionar jogo</strong> (ou arraste para esta tela) — tudo fica <strong class="text-emerald-300">salvo automaticamente no app</strong> sem mexer no repositório. Se preferir, você também pode conectar uma pasta física <code class="px-1.5 py-0.5 rounded bg-black/40 text-cyan-300 font-mono text-xs">jogos/</code>.
                     </p>
                 </div>
                 <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-                    <button id="heroConnectBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-all shadow-lg active:scale-95">
-                        Escolher pasta "jogos"
+                    <button id="heroAddGameBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-all shadow-lg active:scale-95">
+                        + Adicionar jogo
                     </button>
-                    <button id="heroGuideBtn" type="button" class="w-full sm:w-auto px-4 py-3 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all active:scale-95">
-                        Ver estrutura recomendada
+                    <button id="heroConnectBtn" type="button" class="w-full sm:w-auto px-4 py-3 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all active:scale-95">
+                        Conectar pasta "jogos"
+                    </button>
+                    <button id="heroGuideBtn" type="button" class="w-full sm:w-auto px-4 py-3 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-all active:scale-95">
+                        Guia
                     </button>
                 </div>
             </div>
@@ -349,6 +365,15 @@
                         <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
                     </svg>
                     <span class="hidden sm:inline">Reiniciar</span>
+                </button>
+
+                <button id="playerDownloadBtn" type="button" class="hidden p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-emerald-300 text-xs font-medium items-center gap-1.5 transition-colors" title="Baixar arquivo HTML do jogo">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span class="hidden sm:inline">Baixar</span>
                 </button>
 
                 <button id="playerOpenTabBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors" title="Abrir em nova aba">
@@ -533,8 +558,9 @@
 
                 <!-- Explicação do Auto-Sync e manifest.json -->
                 <div class="rounded-xl bg-violet-950/25 border border-violet-500/20 p-4 space-y-2 text-xs">
-                    <h4 class="font-semibold text-violet-200 text-sm">Como funciona a atualização automática?</h4>
-                    <p>• No <strong>Chrome / Edge / Brave / Opera</strong>, após conectar a pasta uma vez, o modo <strong>Auto-sync</strong> verifica novos jogos automaticamente a cada 5 segundos — basta colar um novo jogo na pasta <code class="text-cyan-300">jogos</code> que o card surge na hora.</p>
+                    <h4 class="font-semibold text-violet-200 text-sm">Como funciona o salvamento direto e o Auto-Sync?</h4>
+                    <p>• <strong>Direto no aplicativo (sem repositório):</strong> clique em <strong>Adicionar jogo</strong> ou arraste arquivos <code class="text-cyan-300">.html</code> ou pastas inteiras para a janela. Eles ficam salvos permanentemente no navegador (IndexedDB) — inclusive após recarregar ou fechar o navegador.</p>
+                    <p>• <strong>Pasta física conectada:</strong> se você também conectar a pasta <code class="text-cyan-300">jogos</code> (Chrome / Edge / Brave / Opera), pode gravar os jogos adicionados direto nela e contar com o <strong>Auto-sync</strong> a cada 5 segundos.</p>
                     <p>• A referência da pasta fica salva no navegador (IndexedDB), permitindo reconectar com 1 clique ao reabrir o hub.</p>
                     <p>• Você também pode rodar com um servidor local (ex.: <em>Live Server</em> do VS Code) e colocar um <code class="text-cyan-300">jogos/manifest.json</code> para carregamento instantâneo sem nem clicar em conectar.</p>
                     <p>• Qualquer título ou descrição também pode ser editado pelo ícone de lápis em cada card e salvo localmente.</p>
@@ -546,6 +572,124 @@
                     Entendi!
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADICIONAR JOGO (.HTML OU PASTA) ==================== -->
+    <div id="addGameModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="addGameModalHeading">
+        <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
+                <div>
+                    <h2 id="addGameModalHeading" class="text-base sm:text-lg font-semibold text-white">Adicionar jogo à biblioteca</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">Envie arquivos <span class="font-mono text-cyan-300">.html</span> ou uma pasta completa — eles ficam salvos direto no app.</p>
+                </div>
+                <button id="addGameCloseBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Fechar modal">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 overflow-y-auto flex-1">
+                <!-- Área de seleção e Drag & Drop -->
+                <div id="addDropZone" class="rounded-2xl border-2 border-dashed border-white/15 hover:border-violet-400/50 bg-obsidian/60 p-6 sm:p-7 text-center transition-colors space-y-4">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-violet-500/15 border border-violet-400/25 text-violet-300 flex items-center justify-center">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-sm font-semibold text-white">Arraste e solte aqui seus arquivos <span class="text-cyan-300 font-mono">.html</span> ou pasta do jogo</p>
+                        <p class="text-xs text-zinc-400">Suporta múltiplos arquivos HTML de uma vez ou pastas com <code class="text-zinc-300 font-mono">index.html</code>, CSS, JS, <code class="text-zinc-300 font-mono">info.json</code> e capa.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                        <button id="pickHtmlFilesBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/20 transition-all active:scale-95">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <span>Escolher arquivo(s) HTML</span>
+                        </button>
+                        <button id="pickGameFolderBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-white/10 transition-all active:scale-95">
+                            <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+                            </svg>
+                            <span>Escolher pasta do jogo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Opções de onde salvar -->
+                <div class="rounded-xl bg-zinc-950/60 border border-white/10 p-3.5 space-y-2.5">
+                    <div class="flex items-center gap-2.5 text-xs text-zinc-200">
+                        <span class="w-4 h-4 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">✓</span>
+                        <span><strong>Biblioteca do app (IndexedDB):</strong> sempre salvo automaticamente no seu navegador, sem precisar editar o repositório.</span>
+                    </div>
+                    <label id="saveToPhysicalFolderRow" class="hidden items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none pt-1 border-t border-white/5">
+                        <input id="saveToPhysicalFolderToggle" type="checkbox" checked class="mt-0.5 accent-cyan-500 w-4 h-4 rounded cursor-pointer">
+                        <span><strong>Gravar também na pasta física conectada (<span id="physicalTargetFolderName" class="text-cyan-300 font-mono">jogos</span>):</strong> cria os arquivos diretamente lá dentro (pode pedir permissão de escrita na primeira vez).</span>
+                    </label>
+                </div>
+
+                <!-- Lista de pré-visualização editável dos jogos prontos para salvar -->
+                <div id="addPreviewSection" class="hidden space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Prontos para salvar (<span id="pendingGamesCount" class="text-white">0</span>)</h3>
+                        <button id="clearPendingBtn" type="button" class="text-xs text-zinc-400 hover:text-rose-300 transition-colors">Limpar lista</button>
+                    </div>
+                    <div id="addPreviewList" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-white/10 bg-zinc-950/50 flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+                <button id="addGameCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5 transition-colors">
+                    Cancelar
+                </button>
+                <button id="confirmAddGamesBtn" type="button" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white transition-all active:scale-95">
+                    <span>Salvar na biblioteca</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMAR EXCLUSÃO ==================== -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="deleteModalHeading">
+        <div class="w-full max-w-md rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden animate-slide-up">
+            <div class="p-6 space-y-3">
+                <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </div>
+                <h2 id="deleteModalHeading" class="text-base font-semibold text-white">Remover jogo salvo?</h2>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    O jogo <strong id="deleteGameName" class="text-white">este jogo</strong> será removido da biblioteca salva no navegador. Se ele também estiver em uma pasta física no computador, o arquivo original lá não será apagado.
+                </p>
+            </div>
+            <div class="px-6 py-4 border-t border-white/10 bg-zinc-950/50 flex items-center justify-end gap-2">
+                <button id="deleteCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5 transition-colors">
+                    Cancelar
+                </button>
+                <button id="deleteConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors">
+                    Remover
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay global de arrastar e soltar na janela -->
+    <div id="dropOverlay" class="hidden fixed inset-0 z-[55] bg-obsidian/85 backdrop-blur-md p-6 flex items-center justify-center pointer-events-none">
+        <div class="max-w-md w-full rounded-3xl border-2 border-dashed border-violet-400 bg-violet-950/35 p-10 text-center space-y-3 shadow-2xl">
+            <div class="text-5xl">📥</div>
+            <h2 class="text-xl font-bold text-white">Solte para adicionar ao Hub</h2>
+            <p class="text-sm text-violet-200/80">Arquivos <span class="font-mono">.html</span> ou pastas de jogos serão salvos direto na sua biblioteca.</p>
         </div>
     </div>
 
@@ -563,13 +707,17 @@
             const STORAGE_META_KEY = 'gamehub_custom_meta_v1';
             const STORAGE_FAVS_KEY = 'gamehub_favorites_v1';
             const IDB_NAME = 'GameHubFolderDB';
+            const IDB_VERSION = 2;
             const IDB_STORE = 'handles';
+            const IDB_GAMES_STORE = 'saved_games';
             const IDB_KEY = 'jogos_dir_handle';
+            const IMAGE_NAMES = ['cover.png', 'cover.jpg', 'cover.jpeg', 'cover.webp', 'thumb.png', 'thumb.jpg', 'capa.png', 'capa.jpg'];
+            const JSON_NAMES = ['info.json', 'game.json'];
+            const TEXT_ASSET_EXTS = ['.css', '.js', '.mjs', '.txt', '.json', '.glsl', '.frag', '.vert'];
 
-            // Paletas visuais para gradientes dos cards e badges
             const ACCENTS = {
                 violet: {
-                    banner: 'from-violet-600/35 via-indigo-900/50 to-zinc-950',
+                    banner: 'from-violet-600/35 via-purple-900/50 to-zinc-950',
                     ring: 'ring-violet-500/30',
                     badge: 'bg-violet-500/15 text-violet-300 border-violet-400/20',
                     btn: 'bg-violet-600 hover:bg-violet-500 shadow-violet-600/25',
@@ -636,26 +784,7 @@
                 return ACCENT_KEYS[hash % ACCENT_KEYS.length];
             }
 
-            // Copia texto compatível com iframes (document.execCommand)
-            function copyTextFallback(text) {
-                const textarea = document.createElement('textarea');
-                textarea.value = text;
-                textarea.setAttribute('readonly', '');
-                textarea.style.position = 'fixed';
-                textarea.style.left = '-9999px';
-                document.body.appendChild(textarea);
-                textarea.select();
-                let success = false;
-                try {
-                    success = document.execCommand('copy');
-                } catch (err) {
-                    success = false;
-                }
-                document.body.removeChild(textarea);
-                return success;
-            }
-
-            // Carrega/salva JSON seguro no localStorage
+            // Helpers seguros de localStorage
             function loadLocalJson(key, fallback) {
                 try {
                     const raw = localStorage.getItem(key);
@@ -664,30 +793,87 @@
                     return fallback;
                 }
             }
+
             function saveLocalJson(key, value) {
                 try {
                     localStorage.setItem(key, JSON.stringify(value));
                 } catch (e) {
-                    console.warn('Não foi possível salvar no localStorage:', e);
+                    console.warn('Erro ao salvar no localStorage:', e);
                 }
             }
 
-            // Helpers simples de IndexedDB para persistir o FileSystemDirectoryHandle
+            // Copia texto usando execCommand (compatível com iframes)
+            function copyTextFallback(text) {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.focus();
+                    textarea.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    return ok;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            // Helpers de IndexedDB para persistir handle da pasta E jogos salvos no aplicativo
             function openHandleDB() {
                 return new Promise((resolve, reject) => {
                     if (!('indexedDB' in window)) {
                         reject(new Error('IndexedDB indisponível'));
                         return;
                     }
-                    const request = indexedDB.open(IDB_NAME, 1);
+                    const request = indexedDB.open(IDB_NAME, IDB_VERSION);
                     request.onupgradeneeded = () => {
                         const db = request.result;
                         if (!db.objectStoreNames.contains(IDB_STORE)) {
                             db.createObjectStore(IDB_STORE);
                         }
+                        if (!db.objectStoreNames.contains(IDB_GAMES_STORE)) {
+                            db.createObjectStore(IDB_GAMES_STORE, { keyPath: 'id' });
+                        }
                     };
                     request.onsuccess = () => resolve(request.result);
                     request.onerror = () => reject(request.error);
+                });
+            }
+
+            async function saveGameToDB(record) {
+                const db = await openHandleDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_GAMES_STORE, 'readwrite');
+                    const req = tx.objectStore(IDB_GAMES_STORE).put(record);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function loadAllSavedGamesFromDB() {
+                try {
+                    const db = await openHandleDB();
+                    return await new Promise((resolve) => {
+                        const tx = db.transaction(IDB_GAMES_STORE, 'readonly');
+                        const req = tx.objectStore(IDB_GAMES_STORE).getAll();
+                        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+                        req.onerror = () => resolve([]);
+                    });
+                } catch (e) {
+                    console.warn('Erro ao ler jogos salvos no IndexedDB:', e);
+                    return [];
+                }
+            }
+
+            async function deleteGameFromDB(id) {
+                const db = await openHandleDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_GAMES_STORE, 'readwrite');
+                    const req = tx.objectStore(IDB_GAMES_STORE).delete(id);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
                 });
             }
 
@@ -970,8 +1156,14 @@
                3. ESTADO GLOBAL DA APLICAÇÃO
                ---------------------------------------------------------------- */
             const state = {
-                mode: 'demo',              // 'demo' | 'fs-api' | 'fallback-files' | 'manifest'
-                games: getDemoGames(),
+                mode: 'demo',              // 'demo' | 'saved' | 'fs-api' | 'fallback-files' | 'manifest'
+                folderMode: 'none',        // 'none' | 'fs-api' | 'fallback-files' | 'manifest'
+                forceDemoPreview: false,   // Permite visualizar exemplos mesmo tendo jogos salvos
+                savedGames: [],            // Jogos salvos permanentemente no IndexedDB
+                folderGames: [],           // Jogos vindos da pasta física ou manifest.json
+                games: getDemoGames(),     // Lista efetiva combinada
+                pendingAddItems: [],       // Fila de jogos sendo importados no modal
+                pendingDeleteId: null,     // ID selecionado para exclusão
                 customMeta: loadLocalJson(STORAGE_META_KEY, {}),
                 favorites: new Set(loadLocalJson(STORAGE_FAVS_KEY, [])),
                 dirHandle: null,           // Handle ativo da pasta "jogos"
@@ -994,6 +1186,8 @@
                ---------------------------------------------------------------- */
             const els = {
                 fallbackFolderInput: document.getElementById('fallbackFolderInput'),
+                addHtmlFileInput: document.getElementById('addHtmlFileInput'),
+                addFolderGameInput: document.getElementById('addFolderGameInput'),
                 statusDot: document.getElementById('statusDot'),
                 statusText: document.getElementById('statusText'),
                 autoSyncBtn: document.getElementById('autoSyncBtn'),
@@ -1003,6 +1197,8 @@
                 refreshIcon: document.getElementById('refreshIcon'),
                 connectFolderBtn: document.getElementById('connectFolderBtn'),
                 connectBtnLabel: document.getElementById('connectBtnLabel'),
+                addGameBtn: document.getElementById('addGameBtn'),
+                heroAddGameBtn: document.getElementById('heroAddGameBtn'),
                 heroConnectBtn: document.getElementById('heroConnectBtn'),
                 heroGuideBtn: document.getElementById('heroGuideBtn'),
                 guideBtnMobile: document.getElementById('guideBtnMobile'),
@@ -1033,6 +1229,7 @@
                 playerIframe: document.getElementById('playerIframe'),
                 playerFrameWrapper: document.getElementById('playerFrameWrapper'),
                 playerReloadBtn: document.getElementById('playerReloadBtn'),
+                playerDownloadBtn: document.getElementById('playerDownloadBtn'),
                 playerOpenTabBtn: document.getElementById('playerOpenTabBtn'),
                 playerFullscreenBtn: document.getElementById('playerFullscreenBtn'),
                 playerCloseBtn: document.getElementById('playerCloseBtn'),
@@ -1056,6 +1253,31 @@
                 guideModal: document.getElementById('guideModal'),
                 guideCloseBtn: document.getElementById('guideCloseBtn'),
                 guideDoneBtn: document.getElementById('guideDoneBtn'),
+
+                // Add game modal
+                addGameModal: document.getElementById('addGameModal'),
+                addGameCloseBtn: document.getElementById('addGameCloseBtn'),
+                addGameCancelBtn: document.getElementById('addGameCancelBtn'),
+                addDropZone: document.getElementById('addDropZone'),
+                pickHtmlFilesBtn: document.getElementById('pickHtmlFilesBtn'),
+                pickGameFolderBtn: document.getElementById('pickGameFolderBtn'),
+                saveToPhysicalFolderRow: document.getElementById('saveToPhysicalFolderRow'),
+                saveToPhysicalFolderToggle: document.getElementById('saveToPhysicalFolderToggle'),
+                physicalTargetFolderName: document.getElementById('physicalTargetFolderName'),
+                addPreviewSection: document.getElementById('addPreviewSection'),
+                pendingGamesCount: document.getElementById('pendingGamesCount'),
+                clearPendingBtn: document.getElementById('clearPendingBtn'),
+                addPreviewList: document.getElementById('addPreviewList'),
+                confirmAddGamesBtn: document.getElementById('confirmAddGamesBtn'),
+
+                // Delete modal
+                deleteModal: document.getElementById('deleteModal'),
+                deleteGameName: document.getElementById('deleteGameName'),
+                deleteCancelBtn: document.getElementById('deleteCancelBtn'),
+                deleteConfirmBtn: document.getElementById('deleteConfirmBtn'),
+
+                // Drag & drop overlay global
+                dropOverlay: document.getElementById('dropOverlay'),
 
                 toastContainer: document.getElementById('toastContainer'),
             };
@@ -1124,6 +1346,7 @@
             function getEffectiveGame(game) {
                 const override = state.customMeta[game.id] || {};
                 const colorKey = ACCENTS[override.color] ? override.color : (ACCENTS[game.color] ? game.color : pickAccentById(game.id));
+                const isSaved = game.sourceType === 'saved' || game.sourceType === 'saved-folder';
                 return {
                     ...game,
                     title: override.title || game.title || prettifyName(game.id),
@@ -1131,8 +1354,421 @@
                     category: override.category || game.category || 'Geral',
                     icon: override.icon || game.icon || '🎮',
                     color: colorKey,
+                    coverUrl: game.coverDataUrl || game.coverUrl || null,
+                    isSaved,
                     isFavorite: state.favorites.has(game.id),
                 };
+            }
+
+            // Recompila state.games combinando biblioteca salva (IndexedDB) + pasta física (sem duplicar nomes)
+            function rebuildGamesList() {
+                if (state.forceDemoPreview) {
+                    state.games = getDemoGames();
+                    state.mode = 'demo';
+                    return;
+                }
+
+                const hasSaved = state.savedGames.length > 0;
+                const hasFolder = state.folderGames.length > 0;
+
+                if (!hasSaved && !hasFolder) {
+                    state.games = getDemoGames();
+                    state.mode = state.folderMode === 'fs-api' ? 'fs-api' : 'demo';
+                    if (state.folderMode === 'fs-api') {
+                        state.games = [];
+                    }
+                    return;
+                }
+
+                // Deduplica quando o mesmo jogo existe tanto salvo no IndexedDB quanto na pasta física
+                const savedNames = new Set();
+                state.savedGames.forEach((g) => {
+                    const key = (g.folderName || g.fileName || '').toLowerCase();
+                    if (key) savedNames.add(key);
+                });
+
+                const folderFiltered = state.folderGames.filter((fg) => {
+                    const key = (fg.folderOrFile || '').toLowerCase();
+                    return !key || !savedNames.has(key);
+                });
+
+                state.games = [...state.savedGames, ...folderFiltered];
+
+                if (state.folderMode !== 'none') {
+                    state.mode = state.folderMode;
+                } else {
+                    state.mode = 'saved';
+                }
+            }
+
+            /* ----------------------------------------------------------------
+               6B. IMPORTAÇÃO DIRETA (.HTML / PASTA) E EMPACOTAMENTO DE ASSETS
+               ---------------------------------------------------------------- */
+            function fileToDataUrl(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function normalizeRelPath(pathStr) {
+                const raw = String(pathStr || '').split('?')[0].split('#')[0];
+                let decoded = raw;
+                try { decoded = decodeURIComponent(raw); } catch (e) {}
+                const segments = decoded.replace(/\\/g, '/').split('/');
+                const stack = [];
+                for (const seg of segments) {
+                    if (!seg || seg === '.') continue;
+                    if (seg === '..') {
+                        if (stack.length > 0) stack.pop();
+                    } else {
+                        stack.push(seg);
+                    }
+                }
+                return stack.join('/');
+            }
+
+            function isExternalUrl(url) {
+                return /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(String(url || '').trim());
+            }
+
+            function sanitizeFileName(name, fallback = 'jogo.html') {
+                const cleaned = String(name || fallback).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim();
+                if (!cleaned) return fallback;
+                return /\.html?$/i.test(cleaned) ? cleaned : `${cleaned}.html`;
+            }
+
+            function sanitizeFolderName(name, fallback = 'jogo-salvo') {
+                const cleaned = String(name || fallback).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim();
+                return cleaned || fallback;
+            }
+
+            function getAssetRecord(assetsMap, rawUrl) {
+                if (!assetsMap || !rawUrl || isExternalUrl(rawUrl)) return null;
+                const norm = normalizeRelPath(rawUrl);
+                if (assetsMap[norm]) return assetsMap[norm];
+                const lower = norm.toLowerCase();
+                for (const k of Object.keys(assetsMap)) {
+                    if (k.toLowerCase() === lower) return assetsMap[k];
+                }
+                return null;
+            }
+
+            function replaceCssUrls(cssText, assetsMap) {
+                if (!cssText || !assetsMap) return cssText || '';
+                return cssText.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, quote, target) => {
+                    if (isExternalUrl(target)) return full;
+                    const asset = getAssetRecord(assetsMap, target);
+                    if (asset && asset.dataUrl) {
+                        return `url("${asset.dataUrl}")`;
+                    }
+                    return full;
+                });
+            }
+
+            // Injeta CSS/JS/imagens salvos no IndexedDB dentro do HTML antes de rodar no iframe
+            function inlineFolderAssets(htmlContent, assetsMap) {
+                if (!assetsMap || Object.keys(assetsMap).length === 0) return htmlContent;
+                try {
+                    const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+
+                    // <link rel="stylesheet" href="..."> -> <style> inline
+                    doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach((link) => {
+                        const href = link.getAttribute('href');
+                        const asset = getAssetRecord(assetsMap, href);
+                        if (asset && typeof asset.content === 'string') {
+                            const style = doc.createElement('style');
+                            style.textContent = replaceCssUrls(asset.content, assetsMap);
+                            link.replaceWith(style);
+                        }
+                    });
+
+                    // CSS inline (<style> e atributo style)
+                    doc.querySelectorAll('style').forEach((style) => {
+                        style.textContent = replaceCssUrls(style.textContent, assetsMap);
+                    });
+                    doc.querySelectorAll('[style]').forEach((el) => {
+                        el.setAttribute('style', replaceCssUrls(el.getAttribute('style'), assetsMap));
+                    });
+
+                    // Imagens, áudios, vídeos e sources relativos -> Data URL
+                    doc.querySelectorAll('img[src], source[src], audio[src], video[src]').forEach((el) => {
+                        const src = el.getAttribute('src');
+                        const asset = getAssetRecord(assetsMap, src);
+                        if (asset && asset.dataUrl) {
+                            el.setAttribute('src', asset.dataUrl);
+                        }
+                    });
+
+                    // Favicon local
+                    doc.querySelectorAll('link[rel*="icon"][href]').forEach((el) => {
+                        const asset = getAssetRecord(assetsMap, el.getAttribute('href'));
+                        if (asset && asset.dataUrl) {
+                            el.setAttribute('href', asset.dataUrl);
+                        }
+                    });
+
+                    // <script src="..."> -> <script> inline preservando atributos
+                    doc.querySelectorAll('script[src]').forEach((script) => {
+                        const src = script.getAttribute('src');
+                        const asset = getAssetRecord(assetsMap, src);
+                        if (asset && typeof asset.content === 'string') {
+                            const inlineScript = doc.createElement('script');
+                            Array.from(script.attributes).forEach((attr) => {
+                                if (attr.name !== 'src') inlineScript.setAttribute(attr.name, attr.value);
+                            });
+                            inlineScript.textContent = asset.content;
+                            script.replaceWith(inlineScript);
+                        }
+                    });
+
+                    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+                } catch (err) {
+                    console.warn('Erro ao embutir assets da pasta:', err);
+                    return htmlContent;
+                }
+            }
+
+            // Lê recursivamente arquivos e pastas arrastados via Drag & Drop
+            async function readDroppedItems(dataTransfer) {
+                const entries = [];
+                const dtItems = dataTransfer.items ? Array.from(dataTransfer.items) : [];
+
+                async function traverseEntry(entry, prefix = '') {
+                    if (entry.isFile) {
+                        await new Promise((resolve) => {
+                            entry.file((file) => {
+                                entries.push({ file, relativePath: prefix ? `${prefix}/${file.name}` : file.name });
+                                resolve();
+                            }, () => resolve());
+                        });
+                    } else if (entry.isDirectory) {
+                        const dirName = entry.name;
+                        if (dirName.startsWith('.') || dirName === 'node_modules') return;
+                        const reader = entry.createReader();
+                        const nextPrefix = prefix ? `${prefix}/${dirName}` : dirName;
+                        const readBatch = () => new Promise((resolve) => {
+                            reader.readEntries(async (batch) => {
+                                if (!batch.length) { resolve(); return; }
+                                for (const child of batch) {
+                                    await traverseEntry(child, nextPrefix);
+                                }
+                                await readBatch();
+                                resolve();
+                            }, () => resolve());
+                        });
+                        await readBatch();
+                    }
+                }
+
+                const hasWebkitEntry = dtItems.some((item) => typeof item.webkitGetAsEntry === 'function');
+                if (hasWebkitEntry) {
+                    for (const item of dtItems) {
+                        const entry = item.webkitGetAsEntry();
+                        if (entry) await traverseEntry(entry, '');
+                    }
+                    return entries;
+                }
+
+                Array.from(dataTransfer.files || []).forEach((file) => {
+                    entries.push({ file, relativePath: file.webkitRelativePath || file.name });
+                });
+                return entries;
+            }
+
+            // Analisa arquivos/pastas enviados e transforma em itens prontos para salvar no Hub
+            async function buildPendingItemsFromEntries(entries) {
+                const results = [];
+                const looseFiles = [];
+                const groupedFolders = new Map();
+
+                // Normaliza caminhos válidos ignorando arquivos ocultos
+                const cleanEntries = entries
+                    .map((e) => ({
+                        file: e.file,
+                        parts: String(e.relativePath || e.file.name).replace(/\\/g, '/').split('/').filter(Boolean),
+                    }))
+                    .filter((e) => e.parts.length > 0 && !e.parts.some((p) => p.startsWith('.') || p === 'node_modules'));
+
+                if (!cleanEntries.length) return results;
+
+                // Se todos os arquivos vieram de uma mesma pasta raiz:
+                // - Se ela for "jogos" (ou tiver subpastas com HTML e nenhum HTML próprio), desce um nível.
+                const topRoots = new Set(cleanEntries.filter((e) => e.parts.length > 1).map((e) => e.parts[0]));
+                let stripRoot = false;
+                if (topRoots.size === 1 && cleanEntries.every((e) => e.parts.length > 1)) {
+                    const rootName = Array.from(topRoots)[0];
+                    const hasRootHtml = cleanEntries.some((e) => e.parts.length === 2 && /\.html?$/i.test(e.parts[1]));
+                    const hasSubfolderHtml = cleanEntries.some((e) => e.parts.length >= 3 && /\.html?$/i.test(e.parts[2]));
+                    if (rootName.toLowerCase() === 'jogos' || (!hasRootHtml && hasSubfolderHtml)) {
+                        stripRoot = true;
+                    }
+                }
+
+                for (const item of cleanEntries) {
+                    const rel = stripRoot ? item.parts.slice(1) : item.parts;
+                    if (!rel.length) continue;
+
+                    if (rel.length === 1) {
+                        if (/\.html?$/i.test(rel[0])) {
+                            looseFiles.push({ file: item.file, name: rel[0] });
+                        }
+                    } else {
+                        const folderName = rel[0];
+                        if (!groupedFolders.has(folderName)) {
+                            groupedFolders.set(folderName, []);
+                        }
+                        groupedFolders.get(folderName).push({
+                            file: item.file,
+                            subPath: rel.slice(1).join('/'),
+                            depth: rel.length - 1,
+                        });
+                    }
+                }
+
+                // 1) Arquivos .html avulsos
+                for (const loose of looseFiles) {
+                    const htmlContent = await loose.file.text();
+                    const htmlMeta = await extractHtmlMeta(htmlContent);
+                    const fileName = sanitizeFileName(loose.name);
+                    const existing = state.savedGames.find((g) => g.sourceType === 'saved' && (g.fileName || '').toLowerCase() === fileName.toLowerCase());
+                    const id = existing ? existing.id : `saved:file-${fileName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}`;
+                    results.push({
+                        id,
+                        isUpdate: !!existing,
+                        sourceType: 'saved',
+                        fileName,
+                        folderName: null,
+                        title: htmlMeta.title || prettifyName(fileName),
+                        description: htmlMeta.desc || `Arquivo HTML "${fileName}" salvo diretamente no hub.`,
+                        category: htmlMeta.category || 'HTML',
+                        icon: existing?.icon || '🎮',
+                        color: existing?.color || pickAccentById(id),
+                        htmlContent,
+                        coverDataUrl: existing?.coverDataUrl || null,
+                        assets: {},
+                        assetCount: 0,
+                        rawFiles: [{ file: loose.file, subPath: fileName }],
+                        lastModified: loose.file.lastModified || Date.now(),
+                    });
+                }
+
+                // 2) Pastas de jogos (com index.html + info.json + cover + assets)
+                for (const [folderName, list] of groupedFolders.entries()) {
+                    const rootHtmls = list.filter((x) => x.depth === 1 && /\.html?$/i.test(x.subPath));
+                    const entryObj = rootHtmls.find((x) => /^index\.html?$/i.test(x.subPath)) || rootHtmls[0];
+                    if (!entryObj) continue;
+
+                    const infoObj = list.find((x) => x.depth === 1 && JSON_NAMES.includes(x.subPath.toLowerCase()));
+                    const coverObj = list.find((x) => x.depth === 1 && IMAGE_NAMES.includes(x.subPath.toLowerCase()));
+
+                    const htmlContent = await entryObj.file.text();
+                    const htmlMeta = await extractHtmlMeta(htmlContent);
+
+                    let jsonMeta = {};
+                    if (infoObj) {
+                        try { jsonMeta = JSON.parse(await infoObj.file.text()); } catch (e) {}
+                    }
+
+                    let coverDataUrl = null;
+                    if (coverObj && coverObj.file.size <= 5 * 1024 * 1024) {
+                        try { coverDataUrl = await fileToDataUrl(coverObj.file); } catch (e) {}
+                    }
+
+                    // Empacota assets complementares da pasta para rodar offline dentro do IndexedDB
+                    const assets = {};
+                    let assetCount = 0;
+                    for (const fObj of list) {
+                        if (fObj.subPath === entryObj.subPath) continue;
+                        if (fObj.file.size > 8 * 1024 * 1024) continue; // Evita estourar quota com vídeos gigantes
+                        const lower = fObj.subPath.toLowerCase();
+                        const dotIdx = lower.lastIndexOf('.');
+                        const ext = dotIdx >= 0 ? lower.slice(dotIdx) : '';
+                        try {
+                            if (TEXT_ASSET_EXTS.includes(ext)) {
+                                assets[fObj.subPath] = { content: await fObj.file.text(), type: fObj.file.type || 'text/plain' };
+                            } else {
+                                assets[fObj.subPath] = { dataUrl: await fileToDataUrl(fObj.file), type: fObj.file.type || 'application/octet-stream' };
+                            }
+                            assetCount++;
+                        } catch (e) {}
+                    }
+
+                    const safeFolder = sanitizeFolderName(folderName);
+                    const existing = state.savedGames.find((g) => g.sourceType === 'saved-folder' && (g.folderName || '').toLowerCase() === safeFolder.toLowerCase());
+                    const id = existing ? existing.id : `saved:folder-${safeFolder.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}`;
+
+                    results.push({
+                        id,
+                        isUpdate: !!existing,
+                        sourceType: 'saved-folder',
+                        fileName: entryObj.subPath,
+                        folderName: safeFolder,
+                        title: jsonMeta.title || htmlMeta.title || prettifyName(safeFolder),
+                        description: jsonMeta.description || htmlMeta.desc || `Pasta "${safeFolder}" salva diretamente na biblioteca do hub.`,
+                        category: jsonMeta.category || htmlMeta.category || 'Pasta',
+                        icon: jsonMeta.icon || existing?.icon || '🕹️',
+                        color: ACCENTS[jsonMeta.color] ? jsonMeta.color : (existing?.color || pickAccentById(id)),
+                        htmlContent,
+                        coverDataUrl: coverDataUrl || existing?.coverDataUrl || null,
+                        assets,
+                        assetCount,
+                        rawFiles: list.map((fObj) => ({ file: fObj.file, subPath: fObj.subPath })),
+                        lastModified: entryObj.file.lastModified || Date.now(),
+                    });
+                }
+
+                return results;
+            }
+
+            // Opcional: grava também na pasta física conectada via File System Access API
+            async function ensureDirWritePermission(dirHandle) {
+                try {
+                    const current = await dirHandle.queryPermission({ mode: 'readwrite' });
+                    if (current === 'granted') return true;
+                    const req = await dirHandle.requestPermission({ mode: 'readwrite' });
+                    return req === 'granted';
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            async function writeItemToPhysicalFolder(dirHandle, item) {
+                if (item.sourceType === 'saved') {
+                    const fileHandle = await dirHandle.getFileHandle(sanitizeFileName(item.fileName), { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(item.htmlContent);
+                    await writable.close();
+                    return true;
+                }
+
+                const targetDir = await dirHandle.getDirectoryHandle(sanitizeFolderName(item.folderName), { create: true });
+                for (const rf of item.rawFiles || []) {
+                    const parts = rf.subPath.split('/').filter(Boolean);
+                    let curDir = targetDir;
+                    for (let i = 0; i < parts.length - 1; i++) {
+                        curDir = await curDir.getDirectoryHandle(parts[i], { create: true });
+                    }
+                    const fHandle = await curDir.getFileHandle(parts[parts.length - 1], { create: true });
+                    const writable = await fHandle.createWritable();
+                    await writable.write(rf.file);
+                    await writable.close();
+                }
+
+                // Atualiza/grava info.json com os metadados editados na prévia
+                const infoHandle = await targetDir.getFileHandle('info.json', { create: true });
+                const infoWritable = await infoHandle.createWritable();
+                await infoWritable.write(JSON.stringify({
+                    title: item.title,
+                    description: item.description,
+                    category: item.category,
+                    icon: item.icon,
+                    color: item.color,
+                }, null, 2));
+                await infoWritable.close();
+                return true;
             }
 
             /* ----------------------------------------------------------------
@@ -1266,8 +1902,8 @@
 
                 signatureParts.sort();
                 const newSignature = signatureParts.join('|');
-                const previousIds = new Set(state.games.map((g) => g.id));
-                const hadRealData = state.mode === 'fs-api';
+                const previousIds = new Set(state.folderGames.map((g) => g.id));
+                const hadRealData = state.folderMode === 'fs-api';
 
                 // Se foi chamada silenciosa do Auto-sync e nada mudou, só atualiza o relógio
                 if (silent && hadRealData && newSignature === state.lastSignature) {
@@ -1278,9 +1914,11 @@
 
                 revokeCoverUrls();
                 state.coverBlobUrls = tempCoverUrls;
-                state.games = newGames;
+                state.folderGames = newGames;
                 state.lastSignature = newSignature;
-                state.mode = 'fs-api';
+                state.folderMode = 'fs-api';
+                state.forceDemoPreview = false;
+                rebuildGamesList();
 
                 updateStatusUI();
                 updateLastSyncLabel();
@@ -1300,7 +1938,7 @@
                     showToast(
                         newGames.length > 0
                             ? `${newGames.length} jogo(s) carregado(s) da pasta!`
-                            : 'Pasta conectada! Adicione jogos lá dentro para vê-los aqui.',
+                            : 'Pasta conectada! Adicione jogos lá dentro ou clique em "Adicionar jogo".',
                         newGames.length > 0 ? 'success' : 'warning'
                     );
                 }
@@ -1314,7 +1952,13 @@
                     return;
                 }
                 try {
-                    const picked = await window.showDirectoryPicker({ mode: 'read' });
+                    let picked;
+                    try {
+                        picked = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    } catch (rwErr) {
+                        if (rwErr && rwErr.name === 'AbortError') throw rwErr;
+                        picked = await window.showDirectoryPicker({ mode: 'read' });
+                    }
                     const { handle, relBase } = await resolveJogosDirectory(picked);
                     state.dirHandle = handle;
                     state.savedHandle = null;
@@ -1434,9 +2078,11 @@
                 stopAutoSync();
                 revokeCoverUrls();
                 state.coverBlobUrls = tempCoverUrls;
-                state.games = newGames;
-                state.mode = 'fallback-files';
+                state.folderGames = newGames;
+                state.folderMode = 'fallback-files';
+                state.forceDemoPreview = false;
                 state.dirHandle = null;
+                rebuildGamesList();
                 els.reconnectBanner.classList.add('hidden');
                 updateStatusUI();
                 updateLastSyncLabel();
@@ -1459,10 +2105,8 @@
                     const res = await fetch('./jogos/manifest.json', { cache: 'no-store' });
                     if (!res.ok) return false;
                     const data = await res.json();
-                    const list = Array.isArray(data) ? data : (Array.isArray(data.games) ? data.games : []);
-                    if (!list.length) return false;
-
-                    state.games = list.map((item, idx) => {
+                    const list = Array.isArray(data) ? data : (data.games || []);
+                    state.folderGames = list.map((item, idx) => {
                         const rawPath = item.path || item.url || '';
                         const cleanPath = rawPath.startsWith('./') || rawPath.startsWith('http')
                             ? rawPath
@@ -1470,6 +2114,7 @@
                         const id = `manifest:${item.id || rawPath || idx}`;
                         return {
                             id,
+                            folderOrFile: rawPath.split('/').pop() || '',
                             title: item.title || prettifyName(rawPath),
                             description: item.description || 'Jogo listado automaticamente via manifest.json.',
                             category: item.category || 'Local',
@@ -1481,7 +2126,9 @@
                             lastModified: Date.now() - idx * 1000,
                         };
                     });
-                    state.mode = 'manifest';
+                    state.folderMode = 'manifest';
+                    state.forceDemoPreview = false;
+                    rebuildGamesList();
                     updateStatusUI();
                     updateLastSyncLabel();
                     renderAll();
@@ -1497,7 +2144,7 @@
             function startAutoSync() {
                 stopAutoSync();
                 if (!state.autoSyncEnabled) return;
-                if (state.mode !== 'fs-api' || !state.dirHandle) return;
+                if (state.folderMode !== 'fs-api' || !state.dirHandle) return;
 
                 state.autoSyncTimer = setInterval(async () => {
                     if (!state.autoSyncEnabled || !state.dirHandle || document.hidden) return;
@@ -1524,27 +2171,43 @@
 
             function updateStatusUI() {
                 const isDemo = state.mode === 'demo';
+                const savedCount = state.savedGames.length;
                 els.demoBanner.classList.toggle('hidden', !isDemo);
-                els.footerReturnDemoBtn.classList.toggle('hidden', isDemo);
-                els.autoSyncBtn.classList.toggle('hidden', state.mode !== 'fs-api');
-                els.autoSyncBtn.classList.toggle('inline-flex', state.mode === 'fs-api');
+                els.footerReturnDemoBtn.classList.toggle('hidden', false);
+                els.footerReturnDemoBtn.textContent = isDemo && (savedCount > 0 || state.folderGames.length > 0)
+                    ? 'Voltar aos meus jogos'
+                    : isDemo
+                        ? 'Recarregar exemplos'
+                        : 'Ver jogos de exemplo';
+                els.autoSyncBtn.classList.toggle('hidden', state.folderMode !== 'fs-api');
+                els.autoSyncBtn.classList.toggle('inline-flex', state.folderMode === 'fs-api');
 
                 if (state.mode === 'demo') {
                     els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
                     els.statusText.textContent = 'Modo demonstração';
-                    els.connectBtnLabel.textContent = 'Conectar pasta "jogos"';
+                    els.connectBtnLabel.textContent = 'Pasta "jogos"';
+                } else if (state.mode === 'saved') {
+                    els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    els.statusText.textContent = `Salvos no app (${savedCount})`;
+                    els.connectBtnLabel.textContent = 'Pasta "jogos"';
                 } else if (state.mode === 'fs-api') {
                     const folderLabel = state.dirHandle ? state.dirHandle.name : 'jogos';
                     els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-                    els.statusText.textContent = `Conectado: /${folderLabel}`;
+                    els.statusText.textContent = savedCount > 0
+                        ? `/${folderLabel} • ${savedCount} salvo(s)`
+                        : `Conectado: /${folderLabel}`;
                     els.connectBtnLabel.textContent = 'Trocar pasta';
                 } else if (state.mode === 'fallback-files') {
                     els.statusDot.className = 'w-2 h-2 rounded-full bg-cyan-400 shrink-0';
-                    els.statusText.textContent = 'Pasta importada (manual)';
+                    els.statusText.textContent = savedCount > 0
+                        ? `Pasta importada • ${savedCount} salvo(s)`
+                        : 'Pasta importada (manual)';
                     els.connectBtnLabel.textContent = 'Reimportar pasta';
                 } else if (state.mode === 'manifest') {
                     els.statusDot.className = 'w-2 h-2 rounded-full bg-violet-400 shrink-0';
-                    els.statusText.textContent = 'Lendo jogos/manifest.json';
+                    els.statusText.textContent = savedCount > 0
+                        ? `manifest.json • ${savedCount} salvo(s)`
+                        : 'Lendo jogos/manifest.json';
                     els.connectBtnLabel.textContent = 'Conectar pasta local';
                 }
 
@@ -1633,10 +2296,10 @@
                     els.gamesGrid.innerHTML = '';
                     els.emptyState.classList.remove('hidden');
                     if (state.games.length === 0) {
-                        els.emptyTitle.textContent = 'Sua pasta está vazia';
-                        els.emptyDesc.innerHTML = 'Coloque uma subpasta com <code class="text-zinc-200 font-mono text-xs">index.html</code> ou um arquivo <code class="text-zinc-200 font-mono text-xs">.html</code> dentro da pasta <code class="text-cyan-300 font-mono text-xs">jogos</code>. Com o Auto-sync ligado, ele aparece aqui automaticamente!';
-                        els.emptyActionBtn.textContent = 'Ver guia de estrutura';
-                        els.emptyActionBtn.dataset.action = 'guide';
+                        els.emptyTitle.textContent = 'Nenhum jogo adicionado ainda';
+                        els.emptyDesc.innerHTML = 'Clique em <strong>Adicionar jogo</strong> para enviar arquivos <code class="text-zinc-200 font-mono text-xs">.html</code> ou pastas inteiras e salvá-los direto no hub, ou conecte uma pasta física <code class="text-cyan-300 font-mono text-xs">jogos</code>.';
+                        els.emptyActionBtn.textContent = '+ Adicionar jogo agora';
+                        els.emptyActionBtn.dataset.action = 'add';
                     } else {
                         els.emptyTitle.textContent = 'Nenhum jogo corresponde à busca';
                         els.emptyDesc.textContent = 'Tente outro termo ou limpe os filtros ativos para visualizar sua biblioteca inteira.';
@@ -1651,18 +2314,21 @@
                     const accent = ACCENTS[game.color] || ACCENTS.violet;
                     const badgeSource = game.sourceType === 'demo'
                         ? 'Exemplo'
-                        : game.sourceType === 'folder'
-                            ? 'Pasta'
-                            : game.sourceType === 'manifest'
-                                ? 'Manifest'
-                                : 'HTML';
-
+                        : game.sourceType === 'saved'
+                            ? 'Salvo'
+                            : game.sourceType === 'saved-folder'
+                                ? 'Salvo (Pasta)'
+                                : game.sourceType === 'folder'
+                                    ? 'Pasta'
+                                    : game.sourceType === 'manifest'
+                                        ? 'Manifest'
+                                        : 'HTML';
+                    const badgeClasses = game.isSaved
+                        ? 'bg-emerald-950/80 border-emerald-400/30 text-emerald-200'
+                        : 'bg-black/55 border-white/10 text-zinc-200';
                     const coverVisual = game.coverUrl
-                        ? `<img src="${escapeHtml(game.coverUrl)}" alt="Capa de ${escapeHtml(game.title)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'">`
-                        : `<div class="w-full h-full flex items-center justify-center relative">
-                               <span class="text-5xl drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110 select-none">${escapeHtml(game.icon)}</span>
-                           </div>`;
-
+                        ? `<img src="${escapeHtml(game.coverUrl)}" alt="${escapeHtml(game.title)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">`
+                        : `<div class="w-full h-full flex items-center justify-center text-5xl sm:text-6xl select-none transition-transform duration-300 group-hover:scale-110 drop-shadow-2xl">${escapeHtml(game.icon)}</div>`;
                     return `
                         <article class="game-card group relative rounded-2xl bg-card/90 border border-white/10 overflow-hidden flex flex-col ${accent.glow}">
                             <!-- Capa / Banner do card -->
@@ -1672,7 +2338,7 @@
                                 <div class="absolute inset-0 bg-gradient-to-t from-card via-transparent to-black/20 pointer-events-none"></div>
 
                                 <!-- Selo de origem -->
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wide bg-black/55 backdrop-blur-md border border-white/10 text-zinc-200">
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wide backdrop-blur-md border ${badgeClasses}">
                                     ${badgeSource}
                                 </span>
 
@@ -1727,6 +2393,17 @@
                                             <line x1="10" y1="14" x2="21" y2="3"></line>
                                         </svg>
                                     </button>
+                                    ${game.isSaved ? `
+                                    <button type="button" data-action="delete" data-id="${escapeHtml(game.id)}"
+                                        class="p-2.5 rounded-xl bg-zinc-800/80 hover:bg-rose-600/25 border border-white/10 hover:border-rose-500/40 text-zinc-400 hover:text-rose-300 transition-colors" title="Remover jogo salvo">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                            <path d="M10 11v6"></path>
+                                            <path d="M14 11v6"></path>
+                                        </svg>
+                                    </button>
+                                    ` : ''}
                                 </div>
                             </div>
                         </article>
@@ -1746,6 +2423,18 @@
                 if (game.sourceType === 'demo') {
                     const blob = new Blob([game.demoHtml], { type: 'text/html;charset=utf-8' });
                     return { url: URL.createObjectURL(blob), isBlob: true, label: 'Demo interativa integrada' };
+                }
+
+                // Jogos salvos diretamente no IndexedDB (HTML único ou pasta com assets embutidos)
+                if (game.sourceType === 'saved' || game.sourceType === 'saved-folder') {
+                    const fullHtml = game.sourceType === 'saved-folder'
+                        ? inlineFolderAssets(game.htmlContent, game.assets)
+                        : game.htmlContent;
+                    const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                    const originLabel = game.sourceType === 'saved-folder'
+                        ? `Pasta salva no app: ${game.folderName}`
+                        : `Salvo no app: ${game.fileName}`;
+                    return { url: URL.createObjectURL(blob), isBlob: true, label: originLabel };
                 }
 
                 // Arquivos HTML únicos funcionam direto por Blob em qualquer ambiente (mesmo preview!)
@@ -1773,12 +2462,45 @@
                 els.playerSourceHint.textContent = label;
                 els.playerIframe.src = url;
 
+                const canDownload = game.isSaved || !!game.fileRef || game.sourceType === 'demo';
+                els.playerDownloadBtn.classList.toggle('hidden', !canDownload);
+                els.playerDownloadBtn.classList.toggle('inline-flex', canDownload);
+
                 // Mostra barra auxiliar de fallback se for pasta local com fileRef (útil caso rode sem servidor)
                 const showFallback = game.sourceType === 'folder' && !!game.fileRef && !forceBlob;
                 els.playerFallbackBar.classList.toggle('hidden', !showFallback);
 
                 els.playerModal.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
+            }
+
+            async function downloadCurrentGame() {
+                const game = state.currentGame;
+                if (!game) return;
+                let content = '';
+                let filename = sanitizeFileName(game.fileName || game.title);
+                if (game.isSaved) {
+                    content = game.sourceType === 'saved-folder'
+                        ? inlineFolderAssets(game.htmlContent, game.assets)
+                        : game.htmlContent;
+                } else if (game.fileRef) {
+                    content = await game.fileRef.text();
+                } else if (game.demoHtml) {
+                    content = game.demoHtml;
+                } else {
+                    showToast('Não foi possível exportar este jogo.', 'warning');
+                    return;
+                }
+                const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`Download iniciado: ${filename}`, 'success');
             }
 
             async function openGameInNewTab(gameId) {
@@ -1831,6 +2553,199 @@
             }
 
             /* ----------------------------------------------------------------
+               13B. MODAL ADICIONAR JOGO E CONFIRMAÇÃO DE EXCLUSÃO
+               ---------------------------------------------------------------- */
+            function openAddGameModal() {
+                const hasPhysical = state.folderMode === 'fs-api' && !!state.dirHandle;
+                els.saveToPhysicalFolderRow.classList.toggle('hidden', !hasPhysical);
+                els.saveToPhysicalFolderRow.classList.toggle('flex', hasPhysical);
+                if (hasPhysical) {
+                    els.physicalTargetFolderName.textContent = state.dirHandle.name;
+                }
+                renderPendingAddList();
+                els.addGameModal.classList.remove('hidden');
+            }
+
+            function closeAddGameModal() {
+                els.addGameModal.classList.add('hidden');
+            }
+
+            function renderPendingAddList() {
+                const items = state.pendingAddItems;
+                els.pendingGamesCount.textContent = String(items.length);
+                els.addPreviewSection.classList.toggle('hidden', items.length === 0);
+                els.confirmAddGamesBtn.disabled = items.length === 0;
+                els.confirmAddGamesBtn.innerHTML = items.length > 1
+                    ? `<span>Salvar ${items.length} jogos na biblioteca</span>`
+                    : `<span>Salvar na biblioteca</span>`;
+
+                if (!items.length) {
+                    els.addPreviewList.innerHTML = '';
+                    return;
+                }
+
+                els.addPreviewList.innerHTML = items.map((item, idx) => {
+                    const tagType = item.sourceType === 'saved-folder'
+                        ? `Pasta • ${item.assetCount} asset(s)`
+                        : `HTML único`;
+                    const updateBadge = item.isUpdate
+                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-amber-200 text-[10px] font-medium">Atualizar existente</span>`
+                        : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[10px] font-medium">Novo</span>`;
+
+                    const thumb = item.coverDataUrl
+                        ? `<img src="${escapeHtml(item.coverDataUrl)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0">`
+                        : `<div class="w-12 h-12 rounded-xl bg-zinc-800 border border-white/10 flex items-center justify-center text-2xl shrink-0">${escapeHtml(item.icon)}</div>`;
+
+                    return `
+                        <div class="rounded-xl bg-obsidian/80 border border-white/10 p-3.5 space-y-3" data-pending-idx="${idx}">
+                            <div class="flex items-start gap-3">
+                                ${thumb}
+                                <div class="flex-1 min-w-0 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-zinc-300 text-[10px] font-mono">${escapeHtml(tagType)}</span>
+                                            ${updateBadge}
+                                        </div>
+                                        <button type="button" data-remove-pending="${idx}" class="text-xs text-zinc-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition-colors">
+                                            Remover
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input type="text" data-pending-field="title" data-idx="${idx}" value="${escapeHtml(item.title)}" placeholder="Título"
+                                            class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-500">
+                                        <input type="text" data-pending-field="category" data-idx="${idx}" value="${escapeHtml(item.category)}" placeholder="Categoria"
+                                            class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-500">
+                                    </div>
+                                    <input type="text" data-pending-field="description" data-idx="${idx}" value="${escapeHtml(item.description)}" placeholder="Descrição breve do jogo..."
+                                        class="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-200 focus:outline-none focus:border-violet-500">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            async function ingestEntriesIntoAddQueue(entries) {
+                if (!entries || !entries.length) return;
+                const parsed = await buildPendingItemsFromEntries(entries);
+                if (!parsed.length) {
+                    showToast('Nenhum arquivo .html encontrado nos itens selecionados.', 'warning');
+                    return;
+                }
+                // Mescla na fila substituindo se já existir mesmo ID
+                parsed.forEach((p) => {
+                    const existingIdx = state.pendingAddItems.findIndex((x) => x.id === p.id);
+                    if (existingIdx >= 0) state.pendingAddItems[existingIdx] = p;
+                    else state.pendingAddItems.push(p);
+                });
+                openAddGameModal();
+                showToast(
+                    parsed.length === 1
+                        ? `"${parsed[0].title}" pronto para salvar!`
+                        : `${parsed.length} jogos identificados e prontos para salvar!`,
+                    'info'
+                );
+            }
+
+            async function commitPendingGames() {
+                if (!state.pendingAddItems.length) return;
+                els.confirmAddGamesBtn.disabled = true;
+                els.confirmAddGamesBtn.textContent = 'Salvando...';
+
+                const alsoWritePhysical = state.folderMode === 'fs-api'
+                    && !!state.dirHandle
+                    && els.saveToPhysicalFolderToggle.checked;
+
+                let writePermissionOk = false;
+                if (alsoWritePhysical) {
+                    writePermissionOk = await ensureDirWritePermission(state.dirHandle);
+                    if (!writePermissionOk) {
+                        showToast('Sem permissão de escrita na pasta física — salvando apenas no app.', 'warning');
+                    }
+                }
+
+                let savedCount = 0;
+                let writtenToFolder = 0;
+                const now = Date.now();
+
+                for (const item of state.pendingAddItems) {
+                    try {
+                        const record = {
+                            id: item.id,
+                            title: item.title.trim() || prettifyName(item.fileName || item.folderName),
+                            description: item.description.trim() || 'Jogo salvo diretamente na biblioteca do hub.',
+                            category: item.category.trim() || (item.sourceType === 'saved-folder' ? 'Pasta' : 'HTML'),
+                            icon: item.icon || '🎮',
+                            color: item.color || pickAccentById(item.id),
+                            sourceType: item.sourceType,
+                            fileName: item.fileName,
+                            folderName: item.folderName,
+                            folderOrFile: item.folderName || item.fileName,
+                            htmlContent: item.htmlContent,
+                            coverDataUrl: item.coverDataUrl || null,
+                            assets: item.assets || {},
+                            lastModified: item.lastModified || now,
+                            savedAt: now,
+                        };
+                        await saveGameToDB(record);
+
+                        // Remove override antigo se o usuário atualizou os campos no modal de adição
+                        if (state.customMeta[record.id]) {
+                            delete state.customMeta[record.id];
+                            saveLocalJson(STORAGE_META_KEY, state.customMeta);
+                        }
+
+                        const idx = state.savedGames.findIndex((g) => g.id === record.id);
+                        if (idx >= 0) state.savedGames[idx] = record;
+                        else state.savedGames.unshift(record);
+                        savedCount++;
+
+                        if (writePermissionOk) {
+                            try {
+                                await writeItemToPhysicalFolder(state.dirHandle, { ...item, ...record });
+                                writtenToFolder++;
+                            } catch (wErr) {
+                                console.warn('Falha ao gravar na pasta física:', wErr);
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Erro ao salvar jogo no IndexedDB:', err);
+                        showToast(`Erro ao salvar "${item.title}" (espaço insuficiente?).`, 'error');
+                    }
+                }
+
+                state.pendingAddItems = [];
+                state.forceDemoPreview = false;
+                rebuildGamesList();
+                updateStatusUI();
+                updateLastSyncLabel();
+                renderAll();
+                closeAddGameModal();
+
+                if (writtenToFolder > 0 && state.dirHandle) {
+                    scanDirectoryHandle(state.dirHandle, { silent: true }).catch(() => {});
+                }
+
+                if (savedCount > 0) {
+                    const folderSuffix = writtenToFolder > 0 ? ` e gravado(s) em /${state.dirHandle.name}` : '';
+                    showToast(`${savedCount} jogo(s) salvo(s) na biblioteca${folderSuffix}!`, 'success');
+                }
+            }
+
+            function openDeleteModal(gameId) {
+                const game = findGameById(gameId);
+                if (!game || !game.isSaved) return;
+                state.pendingDeleteId = game.id;
+                els.deleteGameName.textContent = game.title;
+                els.deleteModal.classList.remove('hidden');
+            }
+
+            function closeDeleteModal() {
+                state.pendingDeleteId = null;
+                els.deleteModal.classList.add('hidden');
+            }
+
+            /* ----------------------------------------------------------------
                14. EVENTOS DA INTERFACE
                ---------------------------------------------------------------- */
             // Delegação de clique nos cards
@@ -1843,6 +2758,7 @@
                 if (action === 'play') launchGame(id);
                 else if (action === 'open-tab') openGameInNewTab(id);
                 else if (action === 'edit') openEditModal(id);
+                else if (action === 'delete') openDeleteModal(id);
                 else if (action === 'fav') {
                     if (state.favorites.has(id)) {
                         state.favorites.delete(id);
@@ -1851,6 +2767,126 @@
                     }
                     saveLocalJson(STORAGE_FAVS_KEY, Array.from(state.favorites));
                     renderAll();
+                }
+            });
+
+            // Botões de adicionar jogo direto na biblioteca
+            [els.addGameBtn, els.heroAddGameBtn].forEach((b) => {
+                if (b) b.addEventListener('click', openAddGameModal);
+            });
+            els.addGameCloseBtn.addEventListener('click', closeAddGameModal);
+            els.addGameCancelBtn.addEventListener('click', closeAddGameModal);
+            els.addGameModal.addEventListener('click', (e) => {
+                if (e.target === els.addGameModal) closeAddGameModal();
+            });
+            els.pickHtmlFilesBtn.addEventListener('click', () => els.addHtmlFileInput.click());
+            els.pickGameFolderBtn.addEventListener('click', () => els.addFolderGameInput.click());
+            els.addHtmlFileInput.addEventListener('change', async (e) => {
+                const entries = Array.from(e.target.files || []).map((file) => ({ file, relativePath: file.name }));
+                await ingestEntriesIntoAddQueue(entries);
+                e.target.value = '';
+            });
+            els.addFolderGameInput.addEventListener('change', async (e) => {
+                const entries = Array.from(e.target.files || []).map((file) => ({ file, relativePath: file.webkitRelativePath || file.name }));
+                await ingestEntriesIntoAddQueue(entries);
+                e.target.value = '';
+            });
+            els.clearPendingBtn.addEventListener('click', () => {
+                state.pendingAddItems = [];
+                renderPendingAddList();
+            });
+            els.addPreviewList.addEventListener('input', (e) => {
+                const field = e.target.dataset.pendingField;
+                const idx = parseInt(e.target.dataset.idx, 10);
+                if (field && !isNaN(idx) && state.pendingAddItems[idx]) {
+                    state.pendingAddItems[idx][field] = e.target.value;
+                }
+            });
+            els.addPreviewList.addEventListener('click', (e) => {
+                const rmBtn = e.target.closest('[data-remove-pending]');
+                if (!rmBtn) return;
+                const idx = parseInt(rmBtn.dataset.removePending, 10);
+                if (!isNaN(idx)) {
+                    state.pendingAddItems.splice(idx, 1);
+                    renderPendingAddList();
+                }
+            });
+            els.confirmAddGamesBtn.addEventListener('click', commitPendingGames);
+
+            // Drag & Drop dentro da dropzone do modal
+            ['dragenter', 'dragover'].forEach((evtName) => {
+                els.addDropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    els.addDropZone.classList.add('border-violet-400', 'bg-violet-950/25');
+                });
+            });
+            ['dragleave', 'drop'].forEach((evtName) => {
+                els.addDropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    els.addDropZone.classList.remove('border-violet-400', 'bg-violet-950/25');
+                });
+            });
+            els.addDropZone.addEventListener('drop', async (e) => {
+                const entries = await readDroppedItems(e.dataTransfer);
+                await ingestEntriesIntoAddQueue(entries);
+            });
+
+            // Drag & Drop global em qualquer lugar da janela
+            let dragCounter = 0;
+            window.addEventListener('dragenter', (e) => {
+                if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+                if (!els.playerModal.classList.contains('hidden')) return;
+                dragCounter++;
+                if (els.addGameModal.classList.contains('hidden')) {
+                    els.dropOverlay.classList.remove('hidden');
+                }
+            });
+            window.addEventListener('dragover', (e) => {
+                if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                    e.preventDefault();
+                }
+            });
+            window.addEventListener('dragleave', () => {
+                dragCounter = Math.max(0, dragCounter - 1);
+                if (dragCounter === 0) {
+                    els.dropOverlay.classList.add('hidden');
+                }
+            });
+            window.addEventListener('drop', async (e) => {
+                if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+                e.preventDefault();
+                dragCounter = 0;
+                els.dropOverlay.classList.add('hidden');
+                if (!els.playerModal.classList.contains('hidden')) return;
+                const entries = await readDroppedItems(e.dataTransfer);
+                await ingestEntriesIntoAddQueue(entries);
+            });
+
+            // Confirmação de exclusão
+            els.deleteCancelBtn.addEventListener('click', closeDeleteModal);
+            els.deleteModal.addEventListener('click', (e) => {
+                if (e.target === els.deleteModal) closeDeleteModal();
+            });
+            els.deleteConfirmBtn.addEventListener('click', async () => {
+                const id = state.pendingDeleteId;
+                if (!id) return;
+                try {
+                    await deleteGameFromDB(id);
+                    state.savedGames = state.savedGames.filter((g) => g.id !== id);
+                    state.favorites.delete(id);
+                    delete state.customMeta[id];
+                    saveLocalJson(STORAGE_FAVS_KEY, Array.from(state.favorites));
+                    saveLocalJson(STORAGE_META_KEY, state.customMeta);
+                    rebuildGamesList();
+                    updateStatusUI();
+                    renderAll();
+                    closeDeleteModal();
+                    showToast('Jogo removido da biblioteca salva.', 'info');
+                } catch (err) {
+                    console.error('Erro ao remover jogo:', err);
+                    showToast('Não foi possível remover o jogo.', 'error');
                 }
             });
 
@@ -1894,15 +2930,21 @@
             els.refreshBtn.addEventListener('click', async () => {
                 els.refreshIcon.classList.add('animate-spin');
                 try {
-                    if (state.mode === 'fs-api' && state.dirHandle) {
+                    if (state.folderMode === 'fs-api' && state.dirHandle) {
                         await scanDirectoryHandle(state.dirHandle, { silent: false });
-                    } else if (state.mode === 'manifest') {
+                    } else if (state.folderMode === 'manifest') {
                         const ok = await tryLoadManifest();
                         showToast(ok ? 'Lista do manifest.json atualizada!' : 'Manifest não encontrado.', ok ? 'success' : 'warning');
-                    } else if (state.mode === 'fallback-files') {
+                    } else if (state.savedGames.length > 0) {
+                        state.savedGames = await loadAllSavedGamesFromDB();
+                        rebuildGamesList();
+                        updateLastSyncLabel();
+                        renderAll();
+                        showToast('Biblioteca salva recarregada!', 'success');
+                    } else if (state.folderMode === 'fallback-files') {
                         showToast('No modo importação manual, clique em Reimportar pasta.', 'info');
                     } else {
-                        showToast('Conecte sua pasta "jogos" para atualizar seus arquivos.', 'info');
+                        showToast('Adicione jogos ou conecte sua pasta "jogos".', 'info');
                     }
                 } finally {
                     setTimeout(() => els.refreshIcon.classList.remove('animate-spin'), 450);
@@ -1934,7 +2976,10 @@
 
             // Botão do estado vazio
             els.emptyActionBtn.addEventListener('click', () => {
-                if (els.emptyActionBtn.dataset.action === 'guide') {
+                const action = els.emptyActionBtn.dataset.action;
+                if (action === 'add') {
+                    openAddGameModal();
+                } else if (action === 'guide') {
                     openGuideModal();
                 } else {
                     state.searchQuery = '';
@@ -1944,21 +2989,28 @@
                 }
             });
 
-            // Retornar ao modo demo
+            // Alternar entre jogos reais/salvos e demonstração
             els.footerReturnDemoBtn.addEventListener('click', () => {
-                stopAutoSync();
-                revokeCoverUrls();
-                state.dirHandle = null;
-                state.mode = 'demo';
-                state.games = getDemoGames();
-                state.selectedCategory = 'Todos';
-                updateStatusUI();
-                renderAll();
-                showToast('Exibindo jogos de demonstração.', 'info');
+                const hasReal = state.savedGames.length > 0 || state.folderGames.length > 0;
+                if (state.mode === 'demo' && hasReal) {
+                    state.forceDemoPreview = false;
+                    rebuildGamesList();
+                    updateStatusUI();
+                    renderAll();
+                    showToast('Voltando aos seus jogos!', 'info');
+                } else {
+                    state.forceDemoPreview = true;
+                    rebuildGamesList();
+                    state.selectedCategory = 'Todos';
+                    updateStatusUI();
+                    renderAll();
+                    showToast('Exibindo jogos de demonstração.', 'info');
+                }
             });
 
             // Controles do player modal
             els.playerCloseBtn.addEventListener('click', closePlayer);
+            els.playerDownloadBtn.addEventListener('click', downloadCurrentGame);
             els.playerReloadBtn.addEventListener('click', () => {
                 if (state.currentGame) {
                     els.playerIframe.src = els.playerIframe.src;
@@ -1975,7 +3027,9 @@
                 }
             });
             els.playerBlobFallbackBtn.addEventListener('click', () => {
-                if (state.currentGame) launchGame(state.currentGame.id, { forceBlob: true });
+                if (state.currentGame) {
+                    launchGame(state.currentGame.id, { forceBlob: true });
+                }
             });
 
             // Controles do modal de edição
@@ -1984,17 +3038,34 @@
             els.editModal.addEventListener('click', (e) => {
                 if (e.target === els.editModal) closeEditModal();
             });
-            els.editForm.addEventListener('submit', (e) => {
+            els.editForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const id = els.editGameId.value;
-                state.customMeta[id] = {
+                const updatedMeta = {
                     title: els.editTitle.value.trim(),
                     icon: els.editIcon.value.trim() || '🎮',
                     description: els.editDesc.value.trim(),
                     category: els.editCategory.value.trim() || 'Geral',
                     color: els.editColor.value,
                 };
-                saveLocalJson(STORAGE_META_KEY, state.customMeta);
+
+                const savedIdx = state.savedGames.findIndex((g) => g.id === id);
+                if (savedIdx >= 0) {
+                    const updatedRecord = { ...state.savedGames[savedIdx], ...updatedMeta };
+                    state.savedGames[savedIdx] = updatedRecord;
+                    try {
+                        await saveGameToDB(updatedRecord);
+                    } catch (err) {
+                        console.warn('Falha ao atualizar jogo salvo:', err);
+                    }
+                    delete state.customMeta[id];
+                    saveLocalJson(STORAGE_META_KEY, state.customMeta);
+                    rebuildGamesList();
+                } else {
+                    state.customMeta[id] = updatedMeta;
+                    saveLocalJson(STORAGE_META_KEY, state.customMeta);
+                }
+
                 closeEditModal();
                 renderAll();
                 showToast('Informações do card salvas!', 'success');
@@ -2033,6 +3104,8 @@
             window.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     if (!els.playerModal.classList.contains('hidden')) closePlayer();
+                    else if (!els.deleteModal.classList.contains('hidden')) closeDeleteModal();
+                    else if (!els.addGameModal.classList.contains('hidden')) closeAddGameModal();
                     else if (!els.editModal.classList.contains('hidden')) closeEditModal();
                     else if (!els.guideModal.classList.contains('hidden')) closeGuideModal();
                 }
@@ -2042,6 +3115,9 @@
                15. INICIALIZAÇÃO DO HUB
                ---------------------------------------------------------------- */
             async function init() {
+                // 0) Carrega primeiro os jogos salvos diretamente no aplicativo (IndexedDB)
+                state.savedGames = await loadAllSavedGamesFromDB();
+                rebuildGamesList();
                 updateStatusUI();
                 renderAll();
 
