@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub — Iniciador de Jogos</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonte Inter para leitura limpa e moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configuração personalizada do Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        surface: '#111116',
+                        card: '#16161d',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.35s ease-out forwards',
+                        'slide-up': 'slideUp 0.35s ease-out forwards',
+                        'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.55' },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <!-- Estilos auxiliares sutis (scrollbar escura, fundo com grade e truncamento) -->
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -15%, rgba(124, 58, 237, 0.20), transparent),
+                radial-gradient(ellipse 55% 40% at 90% 10%, rgba(6, 182, 212, 0.12), transparent),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar personalizada para o tema escuro */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        /* Limite limpo de linhas para a descrição nos cards */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Efeito sutil de brilho nas bordas dos cards ao passar o mouse */
+        .game-card {
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(139, 92, 246, 0.35);
+        }
+
+        /* Oculta barra de rolagem horizontal em filtros no mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-violet-500/30 selection:text-violet-200">
+
+    <!-- Input oculto de fallback para navegadores sem File System Access API (ex: Firefox/Safari) -->
+    <input type="file" id="fallbackFolderInput" webkitdirectory directory multiple class="hidden" aria-label="Selecionar pasta de jogos">
+
+    <!-- ==================== CABEÇALHO FIXO ==================== -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+
+                <!-- Identidade visual e status da biblioteca -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-600/25 shrink-0">
+                            <!-- Ícone de controle SVG -->
+                            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="6" y1="12" x2="10" y2="12"></line>
+                                <line x1="8" y1="10" x2="8" y2="14"></line>
+                                <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                                <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight truncate">
+                                Game<span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">Hub</span>
+                            </h1>
+                            <div class="flex items-center gap-2 text-xs text-zinc-400">
+                                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                                <span id="statusText" class="truncate">Modo demonstração</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botão de ajuda rápido no mobile -->
+                    <button id="guideBtnMobile" type="button" class="md:hidden p-2.5 rounded-xl bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors" title="Como organizar a pasta jogos">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Ações principais do cabeçalho -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- Toggle de sincronização automática -->
+                    <button id="autoSyncBtn" type="button" class="hidden items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-zinc-900/90 border border-white/10 text-zinc-300 hover:bg-zinc-800 transition-colors" title="Verificar automaticamente novos jogos a cada 5 segundos">
+                        <span id="autoSyncIndicator" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft"></span>
+                        <span>Auto-sync: <strong id="autoSyncLabel" class="text-white">ON</strong></span>
+                    </button>
+
+                    <!-- Botão atualizar lista manualmente -->
+                    <button id="refreshBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800 hover:border-white/20 transition-all active:scale-95 disabled:opacity-50" title="Reescanear pasta jogos">
+                        <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                            <path d="M16 16h5v5"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Atualizar</span>
+                    </button>
+
+                    <!-- Botão guia de estrutura (desktop) -->
+                    <button id="guideBtnDesktop" type="button" class="hidden md:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800 hover:border-white/20 transition-all active:scale-95">
+                        <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        <span>Guia</span>
+                    </button>
+
+                    <!-- Botão principal: Conectar pasta "jogos" -->
+                    <button id="connectFolderBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg shadow-violet-600/25 border border-violet-400/20 transition-all active:scale-95">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+                        </svg>
+                        <span id="connectBtnLabel">Conectar pasta "jogos"</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Banner de reconexão rápida (aparece quando existe pasta salva no IndexedDB mas precisa clicar para reautorizar) -->
+        <div id="reconnectBanner" class="hidden rounded-2xl border border-cyan-500/30 bg-cyan-950/25 backdrop-blur-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
+            <div class="flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 shrink-0 mt-0.5">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-white">Pasta salva encontrada: <span id="savedFolderName" class="text-cyan-300">jogos</span></h2>
+                    <p class="text-xs sm:text-sm text-zinc-300 mt-0.5">Clique em reconectar para o navegador liberar novamente a leitura automática dos seus jogos.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="forgetFolderBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+                    Remover
+                </button>
+                <button id="reconnectBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-obsidian transition-colors active:scale-95">
+                    Reconectar agora
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner informativo quando em modo demonstração -->
+        <section id="demoBanner" class="rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-950/35 via-zinc-900/75 to-cyan-950/25 backdrop-blur-md p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-violet-300 text-xs font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+                        Biblioteca de demonstração ativa
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                        Sua central automática para jogos locais
+                    </h2>
+                    <p class="text-sm text-zinc-300 leading-relaxed">
+                        Clique em <strong class="text-white">Conectar pasta "jogos"</strong> e escolha a pasta do seu projeto (ou diretamente a pasta <code class="px-1.5 py-0.5 rounded bg-black/40 text-cyan-300 font-mono text-xs">jogos/</code>). O hub detecta automaticamente subpastas com <code class="px-1.5 py-0.5 rounded bg-black/40 text-zinc-200 font-mono text-xs">index.html</code> ou arquivos <code class="px-1.5 py-0.5 rounded bg-black/40 text-zinc-200 font-mono text-xs">.html</code> soltos e atualiza os cards sempre que um jogo novo entrar.
+                    </p>
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+                    <button id="heroConnectBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-all shadow-lg active:scale-95">
+                        Escolher pasta "jogos"
+                    </button>
+                    <button id="heroGuideBtn" type="button" class="w-full sm:w-auto px-4 py-3 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all active:scale-95">
+                        Ver estrutura recomendada
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de métricas rápidas e controles (Busca, Categoria, Ordenação) -->
+        <section class="space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Campo de busca -->
+                <div class="relative flex-1 max-w-xl">
+                    <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input id="searchInput" type="search" placeholder="Buscar jogo por nome ou descrição..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20 transition-all">
+                </div>
+
+                <!-- Contadores e ordenação -->
+                <div class="flex flex-wrap items-center gap-2.5 justify-between lg:justify-end">
+                    <div class="flex items-center gap-3 text-xs text-zinc-400 px-3 py-2 rounded-xl bg-zinc-900/60 border border-white/5">
+                        <span>Jogos: <strong id="gameCount" class="text-white">0</strong></span>
+                        <span class="text-zinc-700">•</span>
+                        <span>Sync: <strong id="lastSyncText" class="text-zinc-200">agora</strong></span>
+                    </div>
+
+                    <select id="sortSelect" aria-label="Ordenar jogos"
+                        class="px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-zinc-200 focus:outline-none focus:border-violet-500/60 cursor-pointer">
+                        <option value="fav-first">Favoritos primeiro</option>
+                        <option value="az">Nome (A → Z)</option>
+                        <option value="za">Nome (Z → A)</option>
+                        <option value="recent">Mais recentes</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pílulas de filtro por categoria (roláveis no mobile) -->
+            <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Preenchido dinamicamente via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Grade principal de cards de jogos -->
+        <section aria-live="polite">
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Cards renderizados via JS -->
+            </div>
+
+            <!-- Estado vazio (quando nenhum jogo é encontrado na busca ou pasta vazia) -->
+            <div id="emptyState" class="hidden rounded-2xl border border-dashed border-white/15 bg-zinc-900/40 p-10 sm:p-14 text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-zinc-800/80 border border-white/10 flex items-center justify-center text-3xl">
+                    🎮
+                </div>
+                <div class="space-y-1.5 max-w-md mx-auto">
+                    <h3 id="emptyTitle" class="text-lg font-semibold text-white">Nenhum jogo encontrado</h3>
+                    <p id="emptyDesc" class="text-sm text-zinc-400">
+                        Adicione uma subpasta com <code class="text-zinc-200 font-mono text-xs">index.html</code> ou um arquivo <code class="text-zinc-200 font-mono text-xs">.html</code> dentro da pasta <code class="text-cyan-300 font-mono text-xs">jogos</code>.
+                    </p>
+                </div>
+                <button id="emptyActionBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 transition-colors">
+                    Limpar filtros
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== RODAPÉ ==================== -->
+    <footer class="border-t border-white/5 bg-obsidian/60 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+            <p>GameHub • Leitor dinâmico de pasta local <span class="text-zinc-400 font-mono">./jogos</span></p>
+            <div class="flex items-center gap-4">
+                <button id="footerReturnDemoBtn" type="button" class="hidden hover:text-zinc-300 transition-colors">
+                    Voltar ao modo demonstração
+                </button>
+                <button id="footerGuideBtn" type="button" class="hover:text-zinc-300 transition-colors">
+                    Como adicionar jogos
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: EXECUTAR JOGO (EMBUTIDO) ==================== -->
+    <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="playerGameTitle">
+        <!-- Barra superior do player -->
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-zinc-950 border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="playerGameIcon" class="text-xl shrink-0">🎮</span>
+                <div class="min-w-0">
+                    <h2 id="playerGameTitle" class="text-sm sm:text-base font-semibold text-white truncate">Jogo</h2>
+                    <p id="playerSourceHint" class="text-[11px] text-zinc-400 truncate">Executando no Hub</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="playerReloadBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors" title="Reiniciar jogo">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Reiniciar</span>
+                </button>
+
+                <button id="playerOpenTabBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors" title="Abrir em nova aba">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    <span class="hidden sm:inline">Nova aba</span>
+                </button>
+
+                <button id="playerFullscreenBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors" title="Tela cheia">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                    <span class="hidden sm:inline">Tela cheia</span>
+                </button>
+
+                <button id="playerCloseBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/30 text-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors" title="Fechar (Esc)">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    <span class="hidden sm:inline">Fechar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Container do iframe do jogo -->
+        <div id="playerFrameWrapper" class="relative flex-1 bg-black overflow-hidden">
+            <iframe id="playerIframe" class="w-full h-full border-0 bg-black" allow="fullscreen; autoplay; gamepad" title="Área do jogo"></iframe>
+            <!-- Aviso discreto caso seja um jogo em pasta aberta fora de servidor local -->
+            <div id="playerFallbackBar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[92%] px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-white/15 text-xs text-zinc-200 shadow-2xl flex flex-wrap items-center justify-center gap-3">
+                <span>Se o jogo não carregar aqui (assets externos), abra direto pelo arquivo HTML:</span>
+                <button id="playerBlobFallbackBtn" type="button" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium transition-colors">
+                    Carregar arquivo HTML direto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EDITAR DETALHES DO CARD ==================== -->
+    <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="editModalHeading">
+        <div class="w-full max-w-lg rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl overflow-hidden animate-slide-up">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <h2 id="editModalHeading" class="text-base font-semibold text-white">Editar informações do card</h2>
+                <button id="editCloseBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="editForm" class="p-6 space-y-4">
+                <input type="hidden" id="editGameId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div class="sm:col-span-3 space-y-1.5">
+                        <label for="editTitle" class="block text-xs font-medium text-zinc-300">Título do jogo</label>
+                        <input id="editTitle" type="text" required maxlength="60"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="editIcon" class="block text-xs font-medium text-zinc-300">Ícone/Emoji</label>
+                        <input id="editIcon" type="text" maxlength="4" placeholder="🎮"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-center text-lg text-white focus:outline-none focus:border-violet-500">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="editDesc" class="block text-xs font-medium text-zinc-300">Descrição breve</label>
+                    <textarea id="editDesc" rows="3" maxlength="200" placeholder="Explique rapidinho como funciona esse jogo..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-violet-500 resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label for="editCategory" class="block text-xs font-medium text-zinc-300">Categoria</label>
+                        <input id="editCategory" type="text" list="categorySuggestions" maxlength="25" placeholder="Ex: Arcade, Ação..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-violet-500">
+                        <datalist id="categorySuggestions">
+                            <option value="Arcade"></option>
+                            <option value="Ação"></option>
+                            <option value="Aventura"></option>
+                            <option value="Estratégia"></option>
+                            <option value="Lógica"></option>
+                            <option value="Corrida"></option>
+                            <option value="Retro"></option>
+                        </datalist>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="editColor" class="block text-xs font-medium text-zinc-300">Cor de destaque</label>
+                        <select id="editColor" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 text-sm text-white focus:outline-none focus:border-violet-500">
+                            <option value="violet">Roxo / Índigo</option>
+                            <option value="cyan">Ciano / Azul</option>
+                            <option value="emerald">Esmeralda / Neon</option>
+                            <option value="rose">Rosa / Vermelho</option>
+                            <option value="amber">Âmbar / Dourado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <button id="copyInfoJsonBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10 transition-colors">
+                        Copiar como info.json
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="editCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors">
+                            Salvar no hub
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: GUIA DA PASTA "JOGOS" ==================== -->
+    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="guideModalHeading">
+        <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-zinc-900 border border-white/15 shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
+                <h2 id="guideModalHeading" class="text-base sm:text-lg font-semibold text-white">Como organizar sua pasta "jogos"</h2>
+                <button id="guideCloseBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 overflow-y-auto text-sm text-zinc-300 leading-relaxed">
+                <p>
+                    Coloque este arquivo <code class="px-1.5 py-0.5 rounded bg-black/50 text-cyan-300 font-mono text-xs">index.html</code> na raiz do seu projeto e crie uma pasta chamada <code class="px-1.5 py-0.5 rounded bg-black/50 text-cyan-300 font-mono text-xs">jogos</code> ao lado dele. O hub reconhece <strong class="text-white">dois formatos</strong> automaticamente:
+                </p>
+
+                <!-- Estrutura visual de pastas -->
+                <div class="rounded-xl bg-obsidian border border-white/10 p-4 font-mono text-xs text-zinc-300 overflow-x-auto leading-6">
+<pre>meu-projeto/
+├── <span class="text-violet-400">index.html</span>                <span class="text-zinc-500">← Este Hub de Jogos</span>
+└── <span class="text-cyan-400">jogos/</span>
+    ├── <span class="text-emerald-400">snake/</span>                <span class="text-zinc-500">← Formato 1: Subpasta</span>
+    │   ├── index.html
+    │   ├── <span class="text-amber-300">info.json</span>         <span class="text-zinc-500">← (Opcional) título, descrição, categoria</span>
+    │   └── <span class="text-pink-300">cover.png</span>         <span class="text-zinc-500">← (Opcional) capa do card</span>
+    └── <span class="text-emerald-400">pong.html</span>             <span class="text-zinc-500">← Formato 2: Arquivo único HTML</span></pre>
+                </div>
+
+                <!-- Exemplo de info.json -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-white">1. Opcional: arquivo <code class="text-amber-300 font-mono text-xs">info.json</code> dentro da subpasta</h3>
+                        <button type="button" data-copy-target="sampleInfoJson" class="copy-snippet-btn px-2.5 py-1 rounded-lg text-xs bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10 transition-colors">
+                            Copiar
+                        </button>
+                    </div>
+                    <pre id="sampleInfoJson" class="rounded-xl bg-obsidian border border-white/10 p-4 font-mono text-xs text-emerald-300 overflow-x-auto">{
+  "title": "Snake Neon",
+  "description": "Colete as luzes e aumente sua pontuação sem bater nas paredes.",
+  "category": "Arcade",
+  "icon": "🐍",
+  "color": "emerald"
+}</pre>
+                </div>
+
+                <!-- Exemplo de meta description no HTML -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-white">2. Ou direto no <code class="text-zinc-200 font-mono text-xs">&lt;head&gt;</code> do HTML do jogo</h3>
+                        <button type="button" data-copy-target="sampleMetaHtml" class="copy-snippet-btn px-2.5 py-1 rounded-lg text-xs bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10 transition-colors">
+                            Copiar
+                        </button>
+                    </div>
+                    <pre id="sampleMetaHtml" class="rounded-xl bg-obsidian border border-white/10 p-4 font-mono text-xs text-violet-300 overflow-x-auto">&lt;title&gt;Pong Espacial&lt;/title&gt;
+&lt;meta name="description" content="Rebata a bola em alta velocidade contra a IA."&gt;</pre>
+                </div>
+
+                <!-- Explicação do Auto-Sync e manifest.json -->
+                <div class="rounded-xl bg-violet-950/25 border border-violet-500/20 p-4 space-y-2 text-xs">
+                    <h4 class="font-semibold text-violet-200 text-sm">Como funciona a atualização automática?</h4>
+                    <p>• No <strong>Chrome / Edge / Brave / Opera</strong>, após conectar a pasta uma vez, o modo <strong>Auto-sync</strong> verifica novos jogos automaticamente a cada 5 segundos — basta colar um novo jogo na pasta <code class="text-cyan-300">jogos</code> que o card surge na hora.</p>
+                    <p>• A referência da pasta fica salva no navegador (IndexedDB), permitindo reconectar com 1 clique ao reabrir o hub.</p>
+                    <p>• Você também pode rodar com um servidor local (ex.: <em>Live Server</em> do VS Code) e colocar um <code class="text-cyan-300">jogos/manifest.json</code> para carregamento instantâneo sem nem clicar em conectar.</p>
+                    <p>• Qualquer título ou descrição também pode ser editado pelo ícone de lápis em cada card e salvo localmente.</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 border-t border-white/10 bg-zinc-950/50 flex justify-end shrink-0">
+                <button id="guideDoneBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition-colors">
+                    Entendi!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container de notificações (Toast) -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+    <!-- ==================== LÓGICA DO APLICATIVO ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ----------------------------------------------------------------
+               1. UTILITÁRIOS DE COR, ESCAPE E PERSISTÊNCIA (LOCALSTORAGE + IDB)
+               ---------------------------------------------------------------- */
+            const STORAGE_META_KEY = 'gamehub_custom_meta_v1';
+            const STORAGE_FAVS_KEY = 'gamehub_favorites_v1';
+            const IDB_NAME = 'GameHubFolderDB';
+            const IDB_STORE = 'handles';
+            const IDB_KEY = 'jogos_dir_handle';
+
+            // Paletas visuais para gradientes dos cards e badges
+            const ACCENTS = {
+                violet: {
+                    banner: 'from-violet-600/35 via-indigo-900/50 to-zinc-950',
+                    ring: 'ring-violet-500/30',
+                    badge: 'bg-violet-500/15 text-violet-300 border-violet-400/20',
+                    btn: 'bg-violet-600 hover:bg-violet-500 shadow-violet-600/25',
+                    glow: 'group-hover:border-violet-500/45',
+                },
+                cyan: {
+                    banner: 'from-cyan-600/35 via-sky-900/50 to-zinc-950',
+                    ring: 'ring-cyan-500/30',
+                    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/20',
+                    btn: 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-600/25',
+                    glow: 'group-hover:border-cyan-500/45',
+                },
+                emerald: {
+                    banner: 'from-emerald-600/35 via-teal-900/50 to-zinc-950',
+                    ring: 'ring-emerald-500/30',
+                    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/20',
+                    btn: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/25',
+                    glow: 'group-hover:border-emerald-500/45',
+                },
+                rose: {
+                    banner: 'from-rose-600/35 via-pink-900/50 to-zinc-950',
+                    ring: 'ring-rose-500/30',
+                    badge: 'bg-rose-500/15 text-rose-300 border-rose-400/20',
+                    btn: 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/25',
+                    glow: 'group-hover:border-rose-500/45',
+                },
+                amber: {
+                    banner: 'from-amber-600/35 via-orange-900/50 to-zinc-950',
+                    ring: 'ring-amber-500/30',
+                    badge: 'bg-amber-500/15 text-amber-300 border-amber-400/20',
+                    btn: 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/25',
+                    glow: 'group-hover:border-amber-500/45',
+                },
+            };
+            const ACCENT_KEYS = Object.keys(ACCENTS);
+
+            // Escapa HTML para evitar XSS vindo de nomes de arquivos ou metadados externos
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // Transforma "corrida-neon_v2.html" em "Corrida Neon V2"
+            function prettifyName(raw) {
+                const cleaned = String(raw || '')
+                    .replace(/\.html?$/i, '')
+                    .replace(/[-_]+/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (!cleaned) return 'Jogo sem título';
+                return cleaned.replace(/\b\w/g, (c) => c.toUpperCase());
+            }
+
+            // Gera uma cor consistente a partir do ID do jogo
+            function pickAccentById(id) {
+                let hash = 0;
+                for (let i = 0; i < id.length; i++) {
+                    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+                }
+                return ACCENT_KEYS[hash % ACCENT_KEYS.length];
+            }
+
+            // Copia texto compatível com iframes (document.execCommand)
+            function copyTextFallback(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                let success = false;
+                try {
+                    success = document.execCommand('copy');
+                } catch (err) {
+                    success = false;
+                }
+                document.body.removeChild(textarea);
+                return success;
+            }
+
+            // Carrega/salva JSON seguro no localStorage
+            function loadLocalJson(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) {
+                    return fallback;
+                }
+            }
+            function saveLocalJson(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (e) {
+                    console.warn('Não foi possível salvar no localStorage:', e);
+                }
+            }
+
+            // Helpers simples de IndexedDB para persistir o FileSystemDirectoryHandle
+            function openHandleDB() {
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) {
+                        reject(new Error('IndexedDB indisponível'));
+                        return;
+                    }
+                    const request = indexedDB.open(IDB_NAME, 1);
+                    request.onupgradeneeded = () => {
+                        const db = request.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async function saveDirHandle(handle) {
+                try {
+                    const db = await openHandleDB();
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(handle, IDB_KEY);
+                } catch (e) {
+                    console.warn('Falha ao salvar handle no IndexedDB:', e);
+                }
+            }
+
+            async function loadDirHandle() {
+                try {
+                    const db = await openHandleDB();
+                    return await new Promise((resolve) => {
+                        const tx = db.transaction(IDB_STORE, 'readonly');
+                        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async function clearDirHandle() {
+                try {
+                    const db = await openHandleDB();
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).delete(IDB_KEY);
+                } catch (e) {
+                    console.warn('Erro ao limpar handle:', e);
+                }
+            }
+
+            /* ----------------------------------------------------------------
+               2. MINI-JOGOS DE DEMONSTRAÇÃO (100% JOGÁVEIS NO MODO DEMO)
+               ---------------------------------------------------------------- */
+            function buildDemoReflexHtml() {
+                return `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reflexo Cyber</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;user-select:none}
+  body{background:#09090b;color:#f4f4f5;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;cursor:pointer;transition:background .15s}
+  .wait{background:#1e1b4b} .ready{background:#059669} .early{background:#9f1239}
+  h1{font-size:2rem;margin-bottom:10px} p{color:#d4d4d8;font-size:1.05rem;max-width:420px}
+  .badge{margin-top:22px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.1);font-size:.9rem}
+</style></head>
+<body id="area">
+  <h1 id="title">⚡ Reflexo Cyber</h1>
+  <p id="sub">Toque ou clique em qualquer lugar para começar. Quando a tela ficar VERDE, reaja o mais rápido que puder!</p>
+  <div class="badge" id="best">Recorde: -- ms</div>
+<script>
+  let state='idle', timer=null, start=0, best=null;
+  const area=document.getElementById('area'), title=document.getElementById('title'), sub=document.getElementById('sub'), bestEl=document.getElementById('best');
+  function trigger(){
+    if(state==='idle'||state==='result'||state==='early'){
+      state='wait'; area.className='wait';
+      title.textContent='Aguarde o verde...'; sub.textContent='Não clique ainda!';
+      timer=setTimeout(()=>{ state='ready'; area.className='ready'; start=performance.now(); title.textContent='AGORA! CLIQUE!'; sub.textContent=''; }, 1200+Math.random()*2800);
+    } else if(state==='wait'){
+      clearTimeout(timer); state='early'; area.className='early';
+      title.textContent='Cedo demais!'; sub.textContent='Clique para tentar de novo.';
+    } else if(state==='ready'){
+      const ms=Math.round(performance.now()-start);
+      state='result'; area.className='';
+      if(best===null||ms<best){ best=ms; bestEl.textContent='Recorde: '+best+' ms'; }
+      title.textContent=ms+' ms'; sub.textContent='Excelente! Clique para jogar outra rodada.';
+    }
+  }
+  area.addEventListener('pointerdown', trigger);
+  window.addEventListener('keydown', e=>{ if(e.code==='Space'||e.code==='Enter') trigger(); });
+<\/script></body></html>`;
+            }
+
+            function buildDemoMemoryHtml() {
+                return `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memória Estelar</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+  body{background:#09090b;color:#f4f4f5;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:18px;gap:16px}
+  .top{display:flex;gap:14px;align-items:center;font-size:.95rem;color:#a1a1aa}
+  .top strong{color:#fff}
+  button{background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(64px,82px));gap:10px}
+  .card{aspect-ratio:1;border-radius:14px;background:#18181f;border:1px solid rgba(255,255,255,.1);font-size:2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .2s}
+  .card.open{background:#2e1065;border-color:#8b5cf6;transform:scale(1.04)}
+  .card.done{background:#064e3b;border-color:#10b981;cursor:default}
+</style></head><body>
+  <h2>🚀 Memória Estelar</h2>
+  <div class="top"><span>Movimentos: <strong id="moves">0</strong></span><button id="reset">Reiniciar</button></div>
+  <div class="grid" id="grid"></div>
+<script>
+  const icons=['🚀','🛸','🪐','⭐','🌙','☄️','👾','🌌'];
+  let first=null, lock=false, moves=0, matched=0;
+  const grid=document.getElementById('grid'), movesEl=document.getElementById('moves');
+  function setup(){
+    grid.innerHTML=''; first=null; lock=false; moves=0; matched=0; movesEl.textContent='0';
+    const deck=[...icons,...icons].sort(()=>Math.random()-0.5);
+    deck.forEach(sym=>{
+      const el=document.createElement('div'); el.className='card'; el.textContent='?';
+      el.addEventListener('click',()=>{
+        if(lock||el.classList.contains('open')||el.classList.contains('done')) return;
+        el.classList.add('open'); el.textContent=sym;
+        if(!first){ first={el,sym}; return; }
+        moves++; movesEl.textContent=moves;
+        if(first.sym===sym){
+          el.classList.remove('open'); first.el.classList.remove('open');
+          el.classList.add('done'); first.el.classList.add('done');
+          first=null; matched+=2;
+          if(matched===deck.length) setTimeout(()=>movesEl.textContent=moves+' (Vitória!)',150);
+        } else {
+          lock=true; const prev=first; first=null;
+          setTimeout(()=>{ el.classList.remove('open'); prev.el.classList.remove('open'); el.textContent='?'; prev.el.textContent='?'; lock=false; },650);
+        }
+      });
+      grid.appendChild(el);
+    });
+  }
+  document.getElementById('reset').addEventListener('click', setup);
+  setup();
+<\/script></body></html>`;
+            }
+
+            function buildDemoSnakeHtml() {
+                return `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake Neon</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+  body{background:#09090b;color:#f4f4f5;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:14px;gap:12px}
+  .hud{display:flex;gap:16px;align-items:center;font-size:.95rem}
+  canvas{background:#111116;border:2px solid #27272a;border-radius:14px;max-width:92vw;height:auto}
+  .pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;margin-top:4px}
+  .pad button{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#18181f;color:#fff;font-size:1.1rem;cursor:pointer}
+  .btn{padding:6px 14px;border-radius:10px;border:none;background:#10b981;color:#052e16;font-weight:700;cursor:pointer}
+</style></head><body>
+  <div class="hud"><span>Pontos: <strong id="score">0</strong></span><button class="btn" id="restart">Novo jogo</button></div>
+  <canvas id="c" width="320" height="320"></canvas>
+  <div class="pad">
+    <div></div><button data-d="0,-1">▲</button><div></div>
+    <button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button>
+  </div>
+<script>
+  const c=document.getElementById('c'), ctx=c.getContext('2d'), scoreEl=document.getElementById('score');
+  const size=16, cols=20; let snake, dir, nextDir, food, score, loop, over;
+  function init(){
+    snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}]; dir={x:1,y:0}; nextDir={x:1,y:0};
+    score=0; over=false; scoreEl.textContent=0; placeFood();
+    if(loop) clearInterval(loop); loop=setInterval(tick,110);
+  }
+  function placeFood(){
+    do { food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*cols)}; }
+    while(snake.some(s=>s.x===food.x&&s.y===food.y));
+  }
+  function setDir(x,y){ if(x!==-dir.x||y!==-dir.y) nextDir={x,y}; }
+  function tick(){
+    if(over) return; dir=nextDir;
+    const h={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+    if(h.x<0||h.y<0||h.x>=cols||h.y>=cols||snake.some(s=>s.x===h.x&&s.y===h.y)){
+      over=true; draw(); return;
+    }
+    snake.unshift(h);
+    if(h.x===food.x&&h.y===food.y){ score+=10; scoreEl.textContent=score; placeFood(); }
+    else snake.pop();
+    draw();
+  }
+  function draw(){
+    ctx.fillStyle='#111116'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='#f43f5e'; ctx.beginPath(); ctx.arc(food.x*size+8,food.y*size+8,6,0,Math.PI*2); ctx.fill();
+    snake.forEach((s,i)=>{ ctx.fillStyle=i===0?'#34d399':'#059669'; ctx.fillRect(s.x*size+1,s.y*size+1,size-2,size-2); });
+    if(over){ ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,320,320); ctx.fillStyle='#fff'; ctx.font='bold 22px Inter'; ctx.textAlign='center'; ctx.fillText('Fim de jogo!',160,155); ctx.font='14px Inter'; ctx.fillText('Toque em Novo jogo',160,180); }
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.key==='ArrowUp'||e.key==='w') setDir(0,-1);
+    if(e.key==='ArrowDown'||e.key==='s') setDir(0,1);
+    if(e.key==='ArrowLeft'||e.key==='a') setDir(-1,0);
+    if(e.key==='ArrowRight'||e.key==='d') setDir(1,0);
+  });
+  document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
+    const [x,y]=b.dataset.d.split(',').map(Number); setDir(x,y);
+  }));
+  document.getElementById('restart').addEventListener('click', init);
+  init();
+<\/script></body></html>`;
+            }
+
+            function buildDemoGuessHtml() {
+                return `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Código Secreto</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+  body{background:#09090b;color:#f4f4f5;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;gap:14px;text-align:center}
+  .box{background:#16161d;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:14px}
+  input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#09090b;color:#fff;font-size:1.1rem;text-align:center}
+  button{padding:12px;border-radius:12px;border:none;background:#f59e0b;color:#1c1917;font-weight:700;cursor:pointer;font-size:.95rem}
+  .hint{min-height:24px;color:#fcd34d;font-weight:600}
+</style></head><body>
+  <div class="box">
+    <h2>🔐 Código Secreto</h2>
+    <p style="color:#a1a1aa;font-size:.9rem">Descubra o número escondido entre 1 e 100.</p>
+    <input id="inp" type="number" min="1" max="100" placeholder="Digite seu palpite">
+    <button id="go">Testar palpite</button>
+    <div class="hint" id="hint">Você tem tentativas livres!</div>
+    <small id="tries" style="color:#71717a">Tentativas: 0</small>
+  </div>
+<script>
+  let secret=1+Math.floor(Math.random()*100), tries=0, won=false;
+  const inp=document.getElementById('inp'), hint=document.getElementById('hint'), triesEl=document.getElementById('tries'), btn=document.getElementById('go');
+  function check(){
+    if(won){ secret=1+Math.floor(Math.random()*100); tries=0; won=false; btn.textContent='Testar palpite'; hint.textContent='Novo código gerado!'; triesEl.textContent='Tentativas: 0'; inp.value=''; return; }
+    const v=parseInt(inp.value,10);
+    if(isNaN(v)||v<1||v>100){ hint.textContent='Digite um número de 1 a 100.'; return; }
+    tries++; triesEl.textContent='Tentativas: '+tries;
+    if(v===secret){ won=true; hint.textContent='Acertou! Era '+secret+' 🎉'; btn.textContent='Jogar de novo'; }
+    else if(v<secret){ hint.textContent='Tente um número MAIOR ↑'; }
+    else { hint.textContent='Tente um número MENOR ↓'; }
+    inp.select();
+  }
+  btn.addEventListener('click', check);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+<\/script></body></html>`;
+            }
+
+            function getDemoGames() {
+                return [
+                    {
+                        id: 'demo:snake-neon',
+                        title: 'Snake Neon',
+                        description: 'Clássico da cobrinha em visual escuro com controles por teclado e toque na tela.',
+                        category: 'Arcade',
+                        icon: '🐍',
+                        color: 'emerald',
+                        sourceType: 'demo',
+                        lastModified: Date.now() - 1000 * 60 * 5,
+                        demoHtml: buildDemoSnakeHtml(),
+                    },
+                    {
+                        id: 'demo:reflexo-cyber',
+                        title: 'Reflexo Cyber',
+                        description: 'Teste seu tempo de reação em milissegundos clicando no instante exato em que a tela ficar verde.',
+                        category: 'Ação',
+                        icon: '⚡',
+                        color: 'cyan',
+                        sourceType: 'demo',
+                        lastModified: Date.now() - 1000 * 60 * 25,
+                        demoHtml: buildDemoReflexHtml(),
+                    },
+                    {
+                        id: 'demo:memoria-estelar',
+                        title: 'Memória Estelar',
+                        description: 'Encontre todos os pares espaciais com o menor número de movimentos possível.',
+                        category: 'Lógica',
+                        icon: '🚀',
+                        color: 'violet',
+                        sourceType: 'demo',
+                        lastModified: Date.now() - 1000 * 60 * 60,
+                        demoHtml: buildDemoMemoryHtml(),
+                    },
+                    {
+                        id: 'demo:codigo-secreto',
+                        title: 'Código Secreto',
+                        description: 'Desafio rápido de lógica: decifre o número oculto entre 1 e 100 seguindo as pistas.',
+                        category: 'Lógica',
+                        icon: '🔐',
+                        color: 'amber',
+                        sourceType: 'demo',
+                        lastModified: Date.now() - 1000 * 60 * 120,
+                        demoHtml: buildDemoGuessHtml(),
+                    },
+                ];
+            }
+
+            /* ----------------------------------------------------------------
+               3. ESTADO GLOBAL DA APLICAÇÃO
+               ---------------------------------------------------------------- */
+            const state = {
+                mode: 'demo',              // 'demo' | 'fs-api' | 'fallback-files' | 'manifest'
+                games: getDemoGames(),
+                customMeta: loadLocalJson(STORAGE_META_KEY, {}),
+                favorites: new Set(loadLocalJson(STORAGE_FAVS_KEY, [])),
+                dirHandle: null,           // Handle ativo da pasta "jogos"
+                savedHandle: null,         // Handle salvo no IndexedDB aguardando reconexão
+                relativeBasePath: './jogos',
+                autoSyncEnabled: true,
+                autoSyncTimer: null,
+                lastSignature: '',
+                searchQuery: '',
+                selectedCategory: 'Todos',
+                sortBy: 'fav-first',
+                activeBlobUrls: [],        // Para liberar memória ao reescanear
+                coverBlobUrls: [],         // Capas criadas via createObjectURL
+                currentGame: null,
+                currentPlayerBlobUrl: null,
+            };
+
+            /* ----------------------------------------------------------------
+               4. REFERÊNCIAS DO DOM
+               ---------------------------------------------------------------- */
+            const els = {
+                fallbackFolderInput: document.getElementById('fallbackFolderInput'),
+                statusDot: document.getElementById('statusDot'),
+                statusText: document.getElementById('statusText'),
+                autoSyncBtn: document.getElementById('autoSyncBtn'),
+                autoSyncIndicator: document.getElementById('autoSyncIndicator'),
+                autoSyncLabel: document.getElementById('autoSyncLabel'),
+                refreshBtn: document.getElementById('refreshBtn'),
+                refreshIcon: document.getElementById('refreshIcon'),
+                connectFolderBtn: document.getElementById('connectFolderBtn'),
+                connectBtnLabel: document.getElementById('connectBtnLabel'),
+                heroConnectBtn: document.getElementById('heroConnectBtn'),
+                heroGuideBtn: document.getElementById('heroGuideBtn'),
+                guideBtnMobile: document.getElementById('guideBtnMobile'),
+                guideBtnDesktop: document.getElementById('guideBtnDesktop'),
+                footerGuideBtn: document.getElementById('footerGuideBtn'),
+                footerReturnDemoBtn: document.getElementById('footerReturnDemoBtn'),
+                reconnectBanner: document.getElementById('reconnectBanner'),
+                savedFolderName: document.getElementById('savedFolderName'),
+                reconnectBtn: document.getElementById('reconnectBtn'),
+                forgetFolderBtn: document.getElementById('forgetFolderBtn'),
+                demoBanner: document.getElementById('demoBanner'),
+                searchInput: document.getElementById('searchInput'),
+                sortSelect: document.getElementById('sortSelect'),
+                gameCount: document.getElementById('gameCount'),
+                lastSyncText: document.getElementById('lastSyncText'),
+                categoryFilters: document.getElementById('categoryFilters'),
+                gamesGrid: document.getElementById('gamesGrid'),
+                emptyState: document.getElementById('emptyState'),
+                emptyTitle: document.getElementById('emptyTitle'),
+                emptyDesc: document.getElementById('emptyDesc'),
+                emptyActionBtn: document.getElementById('emptyActionBtn'),
+
+                // Player modal
+                playerModal: document.getElementById('playerModal'),
+                playerGameIcon: document.getElementById('playerGameIcon'),
+                playerGameTitle: document.getElementById('playerGameTitle'),
+                playerSourceHint: document.getElementById('playerSourceHint'),
+                playerIframe: document.getElementById('playerIframe'),
+                playerFrameWrapper: document.getElementById('playerFrameWrapper'),
+                playerReloadBtn: document.getElementById('playerReloadBtn'),
+                playerOpenTabBtn: document.getElementById('playerOpenTabBtn'),
+                playerFullscreenBtn: document.getElementById('playerFullscreenBtn'),
+                playerCloseBtn: document.getElementById('playerCloseBtn'),
+                playerFallbackBar: document.getElementById('playerFallbackBar'),
+                playerBlobFallbackBtn: document.getElementById('playerBlobFallbackBtn'),
+
+                // Edit modal
+                editModal: document.getElementById('editModal'),
+                editForm: document.getElementById('editForm'),
+                editGameId: document.getElementById('editGameId'),
+                editTitle: document.getElementById('editTitle'),
+                editIcon: document.getElementById('editIcon'),
+                editDesc: document.getElementById('editDesc'),
+                editCategory: document.getElementById('editCategory'),
+                editColor: document.getElementById('editColor'),
+                editCloseBtn: document.getElementById('editCloseBtn'),
+                editCancelBtn: document.getElementById('editCancelBtn'),
+                copyInfoJsonBtn: document.getElementById('copyInfoJsonBtn'),
+
+                // Guide modal
+                guideModal: document.getElementById('guideModal'),
+                guideCloseBtn: document.getElementById('guideCloseBtn'),
+                guideDoneBtn: document.getElementById('guideDoneBtn'),
+
+                toastContainer: document.getElementById('toastContainer'),
+            };
+
+            /* ----------------------------------------------------------------
+               5. NOTIFICAÇÕES (TOAST) SEM USAR alert()
+               ---------------------------------------------------------------- */
+            function showToast(message, type = 'info') {
+                const colors = {
+                    info: 'bg-zinc-900/95 border-white/15 text-zinc-100',
+                    success: 'bg-emerald-950/95 border-emerald-500/35 text-emerald-100',
+                    warning: 'bg-amber-950/95 border-amber-500/35 text-amber-100',
+                    error: 'bg-rose-950/95 border-rose-500/35 text-rose-100',
+                };
+                const icons = {
+                    info: 'ℹ️',
+                    success: '✅',
+                    warning: '⚠️',
+                    error: '❌',
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-sm animate-slide-up transition-opacity duration-300 ${colors[type] || colors.info}`;
+                toast.innerHTML = `<span class="shrink-0">${icons[type] || icons.info}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
+                els.toastContainer.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3800);
+            }
+
+            /* ----------------------------------------------------------------
+               6. PARSER DE METADADOS (HTML <title> / <meta> + info.json)
+               ---------------------------------------------------------------- */
+            async function extractHtmlMeta(fileOrText) {
+                try {
+                    const text = typeof fileOrText === 'string'
+                        ? fileOrText
+                        : await fileOrText.slice(0, 24000).text(); // Lê apenas o início para ser super rápido
+                    const doc = new DOMParser().parseFromString(text, 'text/html');
+                    const title = doc.querySelector('title')?.textContent?.trim() || '';
+                    const desc = doc.querySelector('meta[name="description" i]')?.getAttribute('content')?.trim() || '';
+                    const category = doc.querySelector('meta[name="category" i]')?.getAttribute('content')?.trim() || '';
+                    return { title, desc, category };
+                } catch (e) {
+                    return { title: '', desc: '', category: '' };
+                }
+            }
+
+            function revokeCoverUrls() {
+                state.coverBlobUrls.forEach((url) => {
+                    try { URL.revokeObjectURL(url); } catch (e) {}
+                });
+                state.coverBlobUrls = [];
+            }
+
+            function revokePlayerBlob() {
+                if (state.currentPlayerBlobUrl) {
+                    try { URL.revokeObjectURL(state.currentPlayerBlobUrl); } catch (e) {}
+                    state.currentPlayerBlobUrl = null;
+                }
+            }
+
+            // Aplica personalizações salvas pelo usuário no localStorage
+            function getEffectiveGame(game) {
+                const override = state.customMeta[game.id] || {};
+                const colorKey = ACCENTS[override.color] ? override.color : (ACCENTS[game.color] ? game.color : pickAccentById(game.id));
+                return {
+                    ...game,
+                    title: override.title || game.title || prettifyName(game.id),
+                    description: override.description || game.description || 'Clique em Jogar para iniciar esta experiência diretamente no hub.',
+                    category: override.category || game.category || 'Geral',
+                    icon: override.icon || game.icon || '🎮',
+                    color: colorKey,
+                    isFavorite: state.favorites.has(game.id),
+                };
+            }
+
+            /* ----------------------------------------------------------------
+               7. LEITURA DA PASTA "JOGOS" (FILE SYSTEM ACCESS API)
+               ---------------------------------------------------------------- */
+            async function resolveJogosDirectory(selectedHandle) {
+                // Se o usuário selecionou a pasta raiz do projeto, entra automaticamente em "jogos"
+                if (selectedHandle.name.toLowerCase() === 'jogos') {
+                    return { handle: selectedHandle, relBase: './' + selectedHandle.name };
+                }
+                for await (const entry of selectedHandle.values()) {
+                    if (entry.kind === 'directory' && entry.name.toLowerCase() === 'jogos') {
+                        return { handle: entry, relBase: './' + entry.name };
+                    }
+                }
+                // Caso tenha escolhido uma pasta com outro nome contendo os jogos diretamente
+                return { handle: selectedHandle, relBase: './' + selectedHandle.name };
+            }
+
+            async function scanDirectoryHandle(dirHandle, { silent = false } = {}) {
+                const newGames = [];
+                const signatureParts = [];
+                const tempCoverUrls = [];
+                const IMAGE_NAMES = ['cover.png', 'cover.jpg', 'cover.jpeg', 'cover.webp', 'thumb.png', 'thumb.jpg', 'capa.png', 'capa.jpg'];
+                const JSON_NAMES = ['info.json', 'game.json'];
+
+                for await (const entry of dirHandle.values()) {
+                    if (entry.name.startsWith('.')) continue;
+
+                    // Formato 1: Subpasta contendo index.html (ou primeiro .html)
+                    if (entry.kind === 'directory') {
+                        let htmlHandle = null;
+                        let htmlName = '';
+                        let fallbackHtmlHandle = null;
+                        let fallbackHtmlName = '';
+                        let infoHandle = null;
+                        let coverHandle = null;
+
+                        try {
+                            for await (const child of entry.values()) {
+                                if (child.kind !== 'file') continue;
+                                const lower = child.name.toLowerCase();
+                                if (lower === 'index.html' || lower === 'index.htm') {
+                                    htmlHandle = child;
+                                    htmlName = child.name;
+                                } else if (!fallbackHtmlHandle && /\.html?$/i.test(lower)) {
+                                    fallbackHtmlHandle = child;
+                                    fallbackHtmlName = child.name;
+                                }
+                                if (!infoHandle && JSON_NAMES.includes(lower)) {
+                                    infoHandle = child;
+                                }
+                                if (!coverHandle && IMAGE_NAMES.includes(lower)) {
+                                    coverHandle = child;
+                                }
+                            }
+                        } catch (err) {
+                            continue;
+                        }
+
+                        const entryHtml = htmlHandle || fallbackHtmlHandle;
+                        const entryHtmlName = htmlHandle ? htmlName : fallbackHtmlName;
+                        if (!entryHtml) continue;
+
+                        const htmlFile = await entryHtml.getFile();
+                        const htmlMeta = await extractHtmlMeta(htmlFile);
+
+                        let jsonMeta = {};
+                        if (infoHandle) {
+                            try {
+                                const jf = await infoHandle.getFile();
+                                jsonMeta = JSON.parse(await jf.text());
+                            } catch (e) {
+                                console.warn(`info.json inválido em ${entry.name}:`, e);
+                            }
+                        }
+
+                        let coverUrl = null;
+                        if (coverHandle) {
+                            try {
+                                const cf = await coverHandle.getFile();
+                                coverUrl = URL.createObjectURL(cf);
+                                tempCoverUrls.push(coverUrl);
+                            } catch (e) {}
+                        }
+
+                        const id = `folder:${entry.name}`;
+                        const relPath = `${state.relativeBasePath}/${encodeURIComponent(entry.name)}/${encodeURIComponent(entryHtmlName)}`;
+                        signatureParts.push(`${id}:${htmlFile.lastModified}:${jsonMeta.title || ''}:${infoHandle ? 1 : 0}:${coverHandle ? 1 : 0}`);
+
+                        newGames.push({
+                            id,
+                            folderOrFile: entry.name,
+                            title: jsonMeta.title || htmlMeta.title || prettifyName(entry.name),
+                            description: jsonMeta.description || htmlMeta.desc || `Jogo carregado da subpasta "${entry.name}".`,
+                            category: jsonMeta.category || htmlMeta.category || 'Pasta',
+                            icon: jsonMeta.icon || '🕹️',
+                            color: ACCENTS[jsonMeta.color] ? jsonMeta.color : pickAccentById(id),
+                            coverUrl,
+                            sourceType: 'folder',
+                            relativeUrl: relPath,
+                            fileRef: htmlFile,
+                            lastModified: htmlFile.lastModified,
+                        });
+                    }
+
+                    // Formato 2: Arquivo .html solto diretamente dentro de "jogos/"
+                    else if (entry.kind === 'file' && /\.html?$/i.test(entry.name)) {
+                        const file = await entry.getFile();
+                        const htmlMeta = await extractHtmlMeta(file);
+                        const id = `file:${entry.name}`;
+                        const relPath = `${state.relativeBasePath}/${encodeURIComponent(entry.name)}`;
+                        signatureParts.push(`${id}:${file.lastModified}`);
+
+                        newGames.push({
+                            id,
+                            folderOrFile: entry.name,
+                            title: htmlMeta.title || prettifyName(entry.name),
+                            description: htmlMeta.desc || `Arquivo HTML standalone "${entry.name}" pronto para jogar.`,
+                            category: htmlMeta.category || 'HTML',
+                            icon: '🎮',
+                            color: pickAccentById(id),
+                            coverUrl: null,
+                            sourceType: 'single',
+                            relativeUrl: relPath,
+                            fileRef: file,
+                            lastModified: file.lastModified,
+                        });
+                    }
+                }
+
+                signatureParts.sort();
+                const newSignature = signatureParts.join('|');
+                const previousIds = new Set(state.games.map((g) => g.id));
+                const hadRealData = state.mode === 'fs-api';
+
+                // Se foi chamada silenciosa do Auto-sync e nada mudou, só atualiza o relógio
+                if (silent && hadRealData && newSignature === state.lastSignature) {
+                    tempCoverUrls.forEach((u) => URL.revokeObjectURL(u));
+                    updateLastSyncLabel();
+                    return;
+                }
+
+                revokeCoverUrls();
+                state.coverBlobUrls = tempCoverUrls;
+                state.games = newGames;
+                state.lastSignature = newSignature;
+                state.mode = 'fs-api';
+
+                updateStatusUI();
+                updateLastSyncLabel();
+                renderAll();
+
+                // Detecta quantos jogos novos entraram
+                if (hadRealData) {
+                    const added = newGames.filter((g) => !previousIds.has(g.id));
+                    if (added.length === 1) {
+                        showToast(`Novo jogo detectado: ${added[0].title}!`, 'success');
+                    } else if (added.length > 1) {
+                        showToast(`${added.length} novos jogos adicionados à biblioteca!`, 'success');
+                    } else if (!silent) {
+                        showToast('Biblioteca sincronizada!', 'info');
+                    }
+                } else {
+                    showToast(
+                        newGames.length > 0
+                            ? `${newGames.length} jogo(s) carregado(s) da pasta!`
+                            : 'Pasta conectada! Adicione jogos lá dentro para vê-los aqui.',
+                        newGames.length > 0 ? 'success' : 'warning'
+                    );
+                }
+            }
+
+            async function connectFolderWithFSAPI() {
+                if (!('showDirectoryPicker' in window)) {
+                    // Navegador sem suporte -> usa input webkitdirectory
+                    showToast('Seu navegador usa o seletor clássico de pasta.', 'info');
+                    els.fallbackFolderInput.click();
+                    return;
+                }
+                try {
+                    const picked = await window.showDirectoryPicker({ mode: 'read' });
+                    const { handle, relBase } = await resolveJogosDirectory(picked);
+                    state.dirHandle = handle;
+                    state.savedHandle = null;
+                    state.relativeBasePath = relBase;
+                    await saveDirHandle(handle);
+                    els.reconnectBanner.classList.add('hidden');
+                    await scanDirectoryHandle(handle, { silent: false });
+                    startAutoSync();
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    // Em alguns iframes/previews restritos, showDirectoryPicker gera SecurityError
+                    console.warn('Fallback acionado:', err);
+                    showToast('Abrindo seletor compatível de pasta...', 'info');
+                    els.fallbackFolderInput.click();
+                }
+            }
+
+            /* ----------------------------------------------------------------
+               8. FALLBACK (<input type="file" webkitdirectory>)
+               ---------------------------------------------------------------- */
+            async function handleFallbackFiles(fileList) {
+                const files = Array.from(fileList || []);
+                if (!files.length) return;
+
+                const newGames = [];
+                const folderMap = new Map();
+                const IMAGE_NAMES = ['cover.png', 'cover.jpg', 'cover.jpeg', 'cover.webp', 'thumb.png', 'thumb.jpg', 'capa.png', 'capa.jpg'];
+                const JSON_NAMES = ['info.json', 'game.json'];
+                const tempCoverUrls = [];
+
+                // Organiza os arquivos relativos ignorando o prefixo da pasta raiz ou "jogos/"
+                for (const file of files) {
+                    const parts = (file.webkitRelativePath || file.name).split('/').filter(Boolean);
+                    if (parts.length < 2) continue;
+
+                    // Se houver uma pasta chamada "jogos" no caminho, corta tudo até ela
+                    const jogosIdx = parts.findIndex((p, idx) => idx < parts.length - 1 && p.toLowerCase() === 'jogos');
+                    const rel = jogosIdx >= 0 ? parts.slice(jogosIdx + 1) : parts.slice(1);
+                    if (!rel.length) continue;
+
+                    // Ignora arquivos ocultos ou node_modules
+                    if (rel.some((p) => p.startsWith('.') || p === 'node_modules')) continue;
+
+                    if (rel.length === 1) {
+                        // Arquivo solto dentro de jogos/
+                        if (/\.html?$/i.test(rel[0])) {
+                            const meta = await extractHtmlMeta(file);
+                            const id = `file:${rel[0]}`;
+                            newGames.push({
+                                id,
+                                folderOrFile: rel[0],
+                                title: meta.title || prettifyName(rel[0]),
+                                description: meta.desc || `Arquivo HTML standalone "${rel[0]}" pronto para jogar.`,
+                                category: meta.category || 'HTML',
+                                icon: '🎮',
+                                color: pickAccentById(id),
+                                coverUrl: null,
+                                sourceType: 'single',
+                                relativeUrl: `./jogos/${encodeURIComponent(rel[0])}`,
+                                fileRef: file,
+                                lastModified: file.lastModified,
+                            });
+                        }
+                    } else {
+                        // Arquivo dentro de subpasta jogos/<subpasta>/...
+                        const sub = rel[0];
+                        if (!folderMap.has(sub)) {
+                            folderMap.set(sub, { html: null, fallbackHtml: null, info: null, cover: null, htmlName: '' });
+                        }
+                        const group = folderMap.get(sub);
+                        const lower = rel[1].toLowerCase();
+                        if (rel.length === 2) {
+                            if (lower === 'index.html' || lower === 'index.htm') {
+                                group.html = file;
+                                group.htmlName = rel[1];
+                            } else if (!group.fallbackHtml && /\.html?$/i.test(lower)) {
+                                group.fallbackHtml = file;
+                                if (!group.html) group.htmlName = rel[1];
+                            }
+                            if (!group.info && JSON_NAMES.includes(lower)) group.info = file;
+                            if (!group.cover && IMAGE_NAMES.includes(lower)) group.cover = file;
+                        }
+                    }
+                }
+
+                for (const [sub, group] of folderMap.entries()) {
+                    const entryFile = group.html || group.fallbackHtml;
+                    if (!entryFile) continue;
+
+                    const htmlMeta = await extractHtmlMeta(entryFile);
+                    let jsonMeta = {};
+                    if (group.info) {
+                        try { jsonMeta = JSON.parse(await group.info.text()); } catch (e) {}
+                    }
+                    let coverUrl = null;
+                    if (group.cover) {
+                        coverUrl = URL.createObjectURL(group.cover);
+                        tempCoverUrls.push(coverUrl);
+                    }
+                    const id = `folder:${sub}`;
+                    newGames.push({
+                        id,
+                        folderOrFile: sub,
+                        title: jsonMeta.title || htmlMeta.title || prettifyName(sub),
+                        description: jsonMeta.description || htmlMeta.desc || `Jogo carregado da subpasta "${sub}".`,
+                        category: jsonMeta.category || htmlMeta.category || 'Pasta',
+                        icon: jsonMeta.icon || '🕹️',
+                        color: ACCENTS[jsonMeta.color] ? jsonMeta.color : pickAccentById(id),
+                        coverUrl,
+                        sourceType: 'folder',
+                        relativeUrl: `./jogos/${encodeURIComponent(sub)}/${encodeURIComponent(group.htmlName || 'index.html')}`,
+                        fileRef: entryFile,
+                        lastModified: entryFile.lastModified,
+                    });
+                }
+
+                stopAutoSync();
+                revokeCoverUrls();
+                state.coverBlobUrls = tempCoverUrls;
+                state.games = newGames;
+                state.mode = 'fallback-files';
+                state.dirHandle = null;
+                els.reconnectBanner.classList.add('hidden');
+                updateStatusUI();
+                updateLastSyncLabel();
+                renderAll();
+
+                showToast(
+                    newGames.length > 0
+                        ? `${newGames.length} jogo(s) importado(s) com sucesso!`
+                        : 'Nenhum arquivo HTML de jogo encontrado na pasta selecionada.',
+                    newGames.length > 0 ? 'success' : 'warning'
+                );
+            }
+
+            /* ----------------------------------------------------------------
+               9. SUPORTE AUTOMÁTICO A ./jogos/manifest.json (SERVIDOR LOCAL)
+               ---------------------------------------------------------------- */
+            async function tryLoadManifest() {
+                if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
+                try {
+                    const res = await fetch('./jogos/manifest.json', { cache: 'no-store' });
+                    if (!res.ok) return false;
+                    const data = await res.json();
+                    const list = Array.isArray(data) ? data : (Array.isArray(data.games) ? data.games : []);
+                    if (!list.length) return false;
+
+                    state.games = list.map((item, idx) => {
+                        const rawPath = item.path || item.url || '';
+                        const cleanPath = rawPath.startsWith('./') || rawPath.startsWith('http')
+                            ? rawPath
+                            : `./jogos/${rawPath.replace(/^\/+/, '')}`;
+                        const id = `manifest:${item.id || rawPath || idx}`;
+                        return {
+                            id,
+                            title: item.title || prettifyName(rawPath),
+                            description: item.description || 'Jogo listado automaticamente via manifest.json.',
+                            category: item.category || 'Local',
+                            icon: item.icon || '🎮',
+                            color: ACCENTS[item.color] ? item.color : pickAccentById(id),
+                            coverUrl: item.cover ? (item.cover.startsWith('http') ? item.cover : `./jogos/${item.cover.replace(/^\/+/, '')}`) : null,
+                            sourceType: 'manifest',
+                            relativeUrl: cleanPath,
+                            lastModified: Date.now() - idx * 1000,
+                        };
+                    });
+                    state.mode = 'manifest';
+                    updateStatusUI();
+                    updateLastSyncLabel();
+                    renderAll();
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            /* ----------------------------------------------------------------
+               10. AUTO-SYNC EM SEGUNDO PLANO (A CADA 5 SEGUNDOS)
+               ---------------------------------------------------------------- */
+            function startAutoSync() {
+                stopAutoSync();
+                if (!state.autoSyncEnabled) return;
+                if (state.mode !== 'fs-api' || !state.dirHandle) return;
+
+                state.autoSyncTimer = setInterval(async () => {
+                    if (!state.autoSyncEnabled || !state.dirHandle || document.hidden) return;
+                    try {
+                        await scanDirectoryHandle(state.dirHandle, { silent: true });
+                    } catch (err) {
+                        console.warn('Auto-sync pausado:', err);
+                        stopAutoSync();
+                    }
+                }, 5000);
+            }
+
+            function stopAutoSync() {
+                if (state.autoSyncTimer) {
+                    clearInterval(state.autoSyncTimer);
+                    state.autoSyncTimer = null;
+                }
+            }
+
+            function updateLastSyncLabel() {
+                const now = new Date();
+                els.lastSyncText.textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+
+            function updateStatusUI() {
+                const isDemo = state.mode === 'demo';
+                els.demoBanner.classList.toggle('hidden', !isDemo);
+                els.footerReturnDemoBtn.classList.toggle('hidden', isDemo);
+                els.autoSyncBtn.classList.toggle('hidden', state.mode !== 'fs-api');
+                els.autoSyncBtn.classList.toggle('inline-flex', state.mode === 'fs-api');
+
+                if (state.mode === 'demo') {
+                    els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                    els.statusText.textContent = 'Modo demonstração';
+                    els.connectBtnLabel.textContent = 'Conectar pasta "jogos"';
+                } else if (state.mode === 'fs-api') {
+                    const folderLabel = state.dirHandle ? state.dirHandle.name : 'jogos';
+                    els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    els.statusText.textContent = `Conectado: /${folderLabel}`;
+                    els.connectBtnLabel.textContent = 'Trocar pasta';
+                } else if (state.mode === 'fallback-files') {
+                    els.statusDot.className = 'w-2 h-2 rounded-full bg-cyan-400 shrink-0';
+                    els.statusText.textContent = 'Pasta importada (manual)';
+                    els.connectBtnLabel.textContent = 'Reimportar pasta';
+                } else if (state.mode === 'manifest') {
+                    els.statusDot.className = 'w-2 h-2 rounded-full bg-violet-400 shrink-0';
+                    els.statusText.textContent = 'Lendo jogos/manifest.json';
+                    els.connectBtnLabel.textContent = 'Conectar pasta local';
+                }
+
+                // Visual do botão Auto-sync
+                els.autoSyncLabel.textContent = state.autoSyncEnabled ? 'ON' : 'OFF';
+                els.autoSyncIndicator.className = state.autoSyncEnabled
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft'
+                    : 'w-2 h-2 rounded-full bg-zinc-500';
+            }
+
+            /* ----------------------------------------------------------------
+               11. RENDERIZAÇÃO DE FILTROS E CARDS
+               ---------------------------------------------------------------- */
+            function renderCategories(effectiveGames) {
+                const cats = new Set(['Todos']);
+                if (effectiveGames.some((g) => g.isFavorite)) cats.add('Favoritos');
+                effectiveGames.forEach((g) => {
+                    if (g.category) cats.add(g.category);
+                });
+
+                if (!cats.has(state.selectedCategory)) {
+                    state.selectedCategory = 'Todos';
+                }
+
+                els.categoryFilters.innerHTML = Array.from(cats).map((cat) => {
+                    const active = state.selectedCategory === cat;
+                    const count = cat === 'Todos'
+                        ? effectiveGames.length
+                        : cat === 'Favoritos'
+                            ? effectiveGames.filter((g) => g.isFavorite).length
+                            : effectiveGames.filter((g) => g.category === cat).length;
+
+                    return `
+                        <button type="button" data-category="${escapeHtml(cat)}"
+                            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
+                                active
+                                    ? 'bg-violet-600/20 border-violet-400/40 text-violet-200 shadow-sm'
+                                    : 'bg-zinc-900/70 border-white/10 text-zinc-400 hover:text-zinc-200 hover:border-white/20'
+                            }">
+                            <span>${cat === 'Favoritos' ? '★ ' : ''}${escapeHtml(cat)}</span>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-violet-500/30 text-white' : 'bg-white/5 text-zinc-500'}">${count}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                els.categoryFilters.querySelectorAll('[data-category]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.selectedCategory = btn.dataset.category;
+                        renderAll();
+                    });
+                });
+            }
+
+            function renderAll() {
+                const effective = state.games.map(getEffectiveGame);
+                renderCategories(effective);
+
+                const query = state.searchQuery.trim().toLowerCase();
+                let filtered = effective.filter((g) => {
+                    if (state.selectedCategory === 'Favoritos' && !g.isFavorite) return false;
+                    if (state.selectedCategory !== 'Todos' && state.selectedCategory !== 'Favoritos' && g.category !== state.selectedCategory) {
+                        return false;
+                    }
+                    if (query) {
+                        const haystack = `${g.title} ${g.description} ${g.category} ${g.folderOrFile || ''}`.toLowerCase();
+                        return haystack.includes(query);
+                    }
+                    return true;
+                });
+
+                // Ordenação selecionada
+                filtered.sort((a, b) => {
+                    if (state.sortBy === 'fav-first') {
+                        if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
+                        return a.title.localeCompare(b.title, 'pt-BR');
+                    }
+                    if (state.sortBy === 'az') return a.title.localeCompare(b.title, 'pt-BR');
+                    if (state.sortBy === 'za') return b.title.localeCompare(a.title, 'pt-BR');
+                    if (state.sortBy === 'recent') return (b.lastModified || 0) - (a.lastModified || 0);
+                    return 0;
+                });
+
+                els.gameCount.textContent = String(filtered.length);
+
+                if (filtered.length === 0) {
+                    els.gamesGrid.innerHTML = '';
+                    els.emptyState.classList.remove('hidden');
+                    if (state.games.length === 0) {
+                        els.emptyTitle.textContent = 'Sua pasta está vazia';
+                        els.emptyDesc.innerHTML = 'Coloque uma subpasta com <code class="text-zinc-200 font-mono text-xs">index.html</code> ou um arquivo <code class="text-zinc-200 font-mono text-xs">.html</code> dentro da pasta <code class="text-cyan-300 font-mono text-xs">jogos</code>. Com o Auto-sync ligado, ele aparece aqui automaticamente!';
+                        els.emptyActionBtn.textContent = 'Ver guia de estrutura';
+                        els.emptyActionBtn.dataset.action = 'guide';
+                    } else {
+                        els.emptyTitle.textContent = 'Nenhum jogo corresponde à busca';
+                        els.emptyDesc.textContent = 'Tente outro termo ou limpe os filtros ativos para visualizar sua biblioteca inteira.';
+                        els.emptyActionBtn.textContent = 'Limpar filtros';
+                        els.emptyActionBtn.dataset.action = 'clear';
+                    }
+                    return;
+                }
+
+                els.emptyState.classList.add('hidden');
+                els.gamesGrid.innerHTML = filtered.map((game) => {
+                    const accent = ACCENTS[game.color] || ACCENTS.violet;
+                    const badgeSource = game.sourceType === 'demo'
+                        ? 'Exemplo'
+                        : game.sourceType === 'folder'
+                            ? 'Pasta'
+                            : game.sourceType === 'manifest'
+                                ? 'Manifest'
+                                : 'HTML';
+
+                    const coverVisual = game.coverUrl
+                        ? `<img src="${escapeHtml(game.coverUrl)}" alt="Capa de ${escapeHtml(game.title)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'">`
+                        : `<div class="w-full h-full flex items-center justify-center relative">
+                               <span class="text-5xl drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110 select-none">${escapeHtml(game.icon)}</span>
+                           </div>`;
+
+                    return `
+                        <article class="game-card group relative rounded-2xl bg-card/90 border border-white/10 overflow-hidden flex flex-col ${accent.glow}">
+                            <!-- Capa / Banner do card -->
+                            <div class="relative h-36 bg-gradient-to-br ${accent.banner} overflow-hidden">
+                                ${coverVisual}
+                                <!-- Gradiente inferior para fusão suave com o corpo escuro -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-card via-transparent to-black/20 pointer-events-none"></div>
+
+                                <!-- Selo de origem -->
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wide bg-black/55 backdrop-blur-md border border-white/10 text-zinc-200">
+                                    ${badgeSource}
+                                </span>
+
+                                <!-- Ações rápidas no topo direito (Favorito + Editar) -->
+                                <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                                    <button type="button" data-action="edit" data-id="${escapeHtml(game.id)}"
+                                        class="w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-colors" title="Editar título e descrição">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 20h9"></path>
+                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" data-action="fav" data-id="${escapeHtml(game.id)}"
+                                        class="w-8 h-8 rounded-lg bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/10 flex items-center justify-center transition-colors ${game.isFavorite ? 'text-amber-400' : 'text-zinc-300 hover:text-amber-300'}" title="${game.isFavorite ? 'Remover dos favoritos' : 'Favoritar'}">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${game.isFavorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Conteúdo textual individual do card -->
+                            <div class="p-4 flex-1 flex flex-col gap-3">
+                                <div class="space-y-1.5 flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${accent.badge}">
+                                            ${escapeHtml(game.category)}
+                                        </span>
+                                    </div>
+                                    <h3 class="text-base font-bold text-white leading-snug line-clamp-2 pt-0.5">
+                                        ${escapeHtml(game.title)}
+                                    </h3>
+                                    <p class="text-xs sm:text-[13px] text-zinc-400 leading-relaxed line-clamp-3">
+                                        ${escapeHtml(game.description)}
+                                    </p>
+                                </div>
+
+                                <!-- Rodapé com botão de iniciar -->
+                                <div class="pt-2 flex items-center gap-2">
+                                    <button type="button" data-action="play" data-id="${escapeHtml(game.id)}"
+                                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-lg transition-all active:scale-95 ${accent.btn}">
+                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                                        </svg>
+                                        <span>Jogar</span>
+                                    </button>
+                                    <button type="button" data-action="open-tab" data-id="${escapeHtml(game.id)}"
+                                        class="p-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 border border-white/10 text-zinc-300 hover:text-white transition-colors" title="Abrir em nova aba">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                            <polyline points="15 3 21 3 21 9"></polyline>
+                                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            /* ----------------------------------------------------------------
+               12. EXECUÇÃO DOS JOGOS (MODAL EMBUTIDO E NOVA ABA)
+               ---------------------------------------------------------------- */
+            function findGameById(id) {
+                const raw = state.games.find((g) => g.id === id);
+                return raw ? getEffectiveGame(raw) : null;
+            }
+
+            async function getPlayableUrl(game, { forceBlob = false } = {}) {
+                if (game.sourceType === 'demo') {
+                    const blob = new Blob([game.demoHtml], { type: 'text/html;charset=utf-8' });
+                    return { url: URL.createObjectURL(blob), isBlob: true, label: 'Demo interativa integrada' };
+                }
+
+                // Arquivos HTML únicos funcionam direto por Blob em qualquer ambiente (mesmo preview!)
+                if ((game.sourceType === 'single' || forceBlob) && game.fileRef) {
+                    const text = await game.fileRef.text();
+                    const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+                    return { url: URL.createObjectURL(blob), isBlob: true, label: `Arquivo HTML direto: ${game.folderOrFile}` };
+                }
+
+                // Subpastas e manifest usam caminho relativo para manter CSS/JS/imagens funcionando
+                return { url: game.relativeUrl, isBlob: false, label: game.relativeUrl };
+            }
+
+            async function launchGame(gameId, { forceBlob = false } = {}) {
+                const game = findGameById(gameId);
+                if (!game) return;
+
+                revokePlayerBlob();
+                state.currentGame = game;
+                const { url, isBlob, label } = await getPlayableUrl(game, { forceBlob });
+                if (isBlob) state.currentPlayerBlobUrl = url;
+
+                els.playerGameIcon.textContent = game.icon || '🎮';
+                els.playerGameTitle.textContent = game.title;
+                els.playerSourceHint.textContent = label;
+                els.playerIframe.src = url;
+
+                // Mostra barra auxiliar de fallback se for pasta local com fileRef (útil caso rode sem servidor)
+                const showFallback = game.sourceType === 'folder' && !!game.fileRef && !forceBlob;
+                els.playerFallbackBar.classList.toggle('hidden', !showFallback);
+
+                els.playerModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            async function openGameInNewTab(gameId) {
+                const game = findGameById(gameId);
+                if (!game) return;
+                const { url, label } = await getPlayableUrl(game);
+                const win = window.open(url, '_blank', 'noopener,noreferrer');
+                if (!win) {
+                    showToast('Permita pop-ups para abrir o jogo em nova aba.', 'warning');
+                } else {
+                    showToast(`Abrindo "${game.title}" (${label})`, 'info');
+                }
+            }
+
+            function closePlayer() {
+                els.playerModal.classList.add('hidden');
+                els.playerIframe.src = 'about:blank';
+                revokePlayerBlob();
+                state.currentGame = null;
+                document.body.style.overflow = '';
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+
+            /* ----------------------------------------------------------------
+               13. EDIÇÃO DE METADADOS DO CARD
+               ---------------------------------------------------------------- */
+            function openEditModal(gameId) {
+                const game = findGameById(gameId);
+                if (!game) return;
+                els.editGameId.value = game.id;
+                els.editTitle.value = game.title;
+                els.editIcon.value = game.icon;
+                els.editDesc.value = game.description;
+                els.editCategory.value = game.category;
+                els.editColor.value = game.color;
+                els.editModal.classList.remove('hidden');
+            }
+
+            function closeEditModal() {
+                els.editModal.classList.add('hidden');
+            }
+
+            function openGuideModal() {
+                els.guideModal.classList.remove('hidden');
+            }
+            function closeGuideModal() {
+                els.guideModal.classList.add('hidden');
+            }
+
+            /* ----------------------------------------------------------------
+               14. EVENTOS DA INTERFACE
+               ---------------------------------------------------------------- */
+            // Delegação de clique nos cards
+            els.gamesGrid.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+                const id = btn.dataset.id;
+
+                if (action === 'play') launchGame(id);
+                else if (action === 'open-tab') openGameInNewTab(id);
+                else if (action === 'edit') openEditModal(id);
+                else if (action === 'fav') {
+                    if (state.favorites.has(id)) {
+                        state.favorites.delete(id);
+                    } else {
+                        state.favorites.add(id);
+                    }
+                    saveLocalJson(STORAGE_FAVS_KEY, Array.from(state.favorites));
+                    renderAll();
+                }
+            });
+
+            // Conexão com pasta
+            [els.connectFolderBtn, els.heroConnectBtn].forEach((b) => {
+                b.addEventListener('click', connectFolderWithFSAPI);
+            });
+            els.fallbackFolderInput.addEventListener('change', (e) => {
+                handleFallbackFiles(e.target.files);
+                e.target.value = '';
+            });
+
+            // Reconectar handle salvo no IndexedDB
+            els.reconnectBtn.addEventListener('click', async () => {
+                if (!state.savedHandle) return;
+                try {
+                    const perm = await state.savedHandle.requestPermission({ mode: 'read' });
+                    if (perm === 'granted') {
+                        state.dirHandle = state.savedHandle;
+                        state.savedHandle = null;
+                        els.reconnectBanner.classList.add('hidden');
+                        await scanDirectoryHandle(state.dirHandle, { silent: false });
+                        startAutoSync();
+                    } else {
+                        showToast('Permissão negada pelo navegador.', 'warning');
+                    }
+                } catch (err) {
+                    showToast('Não foi possível reconectar. Selecione a pasta novamente.', 'error');
+                    els.reconnectBanner.classList.add('hidden');
+                }
+            });
+
+            els.forgetFolderBtn.addEventListener('click', async () => {
+                await clearDirHandle();
+                state.savedHandle = null;
+                els.reconnectBanner.classList.add('hidden');
+                showToast('Pasta salva removida.', 'info');
+            });
+
+            // Atualização manual
+            els.refreshBtn.addEventListener('click', async () => {
+                els.refreshIcon.classList.add('animate-spin');
+                try {
+                    if (state.mode === 'fs-api' && state.dirHandle) {
+                        await scanDirectoryHandle(state.dirHandle, { silent: false });
+                    } else if (state.mode === 'manifest') {
+                        const ok = await tryLoadManifest();
+                        showToast(ok ? 'Lista do manifest.json atualizada!' : 'Manifest não encontrado.', ok ? 'success' : 'warning');
+                    } else if (state.mode === 'fallback-files') {
+                        showToast('No modo importação manual, clique em Reimportar pasta.', 'info');
+                    } else {
+                        showToast('Conecte sua pasta "jogos" para atualizar seus arquivos.', 'info');
+                    }
+                } finally {
+                    setTimeout(() => els.refreshIcon.classList.remove('animate-spin'), 450);
+                }
+            });
+
+            // Toggle Auto-sync
+            els.autoSyncBtn.addEventListener('click', () => {
+                state.autoSyncEnabled = !state.autoSyncEnabled;
+                if (state.autoSyncEnabled) {
+                    startAutoSync();
+                    showToast('Auto-sync ativado (verifica a cada 5s).', 'success');
+                } else {
+                    stopAutoSync();
+                    showToast('Auto-sync pausado.', 'info');
+                }
+                updateStatusUI();
+            });
+
+            // Busca e ordenação
+            els.searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderAll();
+            });
+            els.sortSelect.addEventListener('change', (e) => {
+                state.sortBy = e.target.value;
+                renderAll();
+            });
+
+            // Botão do estado vazio
+            els.emptyActionBtn.addEventListener('click', () => {
+                if (els.emptyActionBtn.dataset.action === 'guide') {
+                    openGuideModal();
+                } else {
+                    state.searchQuery = '';
+                    state.selectedCategory = 'Todos';
+                    els.searchInput.value = '';
+                    renderAll();
+                }
+            });
+
+            // Retornar ao modo demo
+            els.footerReturnDemoBtn.addEventListener('click', () => {
+                stopAutoSync();
+                revokeCoverUrls();
+                state.dirHandle = null;
+                state.mode = 'demo';
+                state.games = getDemoGames();
+                state.selectedCategory = 'Todos';
+                updateStatusUI();
+                renderAll();
+                showToast('Exibindo jogos de demonstração.', 'info');
+            });
+
+            // Controles do player modal
+            els.playerCloseBtn.addEventListener('click', closePlayer);
+            els.playerReloadBtn.addEventListener('click', () => {
+                if (state.currentGame) {
+                    els.playerIframe.src = els.playerIframe.src;
+                }
+            });
+            els.playerOpenTabBtn.addEventListener('click', () => {
+                if (state.currentGame) openGameInNewTab(state.currentGame.id);
+            });
+            els.playerFullscreenBtn.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    els.playerFrameWrapper.requestFullscreen?.().catch(() => {});
+                } else {
+                    document.exitFullscreen?.().catch(() => {});
+                }
+            });
+            els.playerBlobFallbackBtn.addEventListener('click', () => {
+                if (state.currentGame) launchGame(state.currentGame.id, { forceBlob: true });
+            });
+
+            // Controles do modal de edição
+            els.editCloseBtn.addEventListener('click', closeEditModal);
+            els.editCancelBtn.addEventListener('click', closeEditModal);
+            els.editModal.addEventListener('click', (e) => {
+                if (e.target === els.editModal) closeEditModal();
+            });
+            els.editForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = els.editGameId.value;
+                state.customMeta[id] = {
+                    title: els.editTitle.value.trim(),
+                    icon: els.editIcon.value.trim() || '🎮',
+                    description: els.editDesc.value.trim(),
+                    category: els.editCategory.value.trim() || 'Geral',
+                    color: els.editColor.value,
+                };
+                saveLocalJson(STORAGE_META_KEY, state.customMeta);
+                closeEditModal();
+                renderAll();
+                showToast('Informações do card salvas!', 'success');
+            });
+            els.copyInfoJsonBtn.addEventListener('click', () => {
+                const payload = JSON.stringify({
+                    title: els.editTitle.value.trim(),
+                    description: els.editDesc.value.trim(),
+                    category: els.editCategory.value.trim() || 'Geral',
+                    icon: els.editIcon.value.trim() || '🎮',
+                    color: els.editColor.value,
+                }, null, 2);
+                const ok = copyTextFallback(payload);
+                showToast(ok ? 'JSON copiado! Cole em info.json na pasta do jogo.' : 'Não foi possível copiar.', ok ? 'success' : 'error');
+            });
+
+            // Controles do modal guia
+            [els.guideBtnMobile, els.guideBtnDesktop, els.heroGuideBtn, els.footerGuideBtn].forEach((b) => {
+                b.addEventListener('click', openGuideModal);
+            });
+            els.guideCloseBtn.addEventListener('click', closeGuideModal);
+            els.guideDoneBtn.addEventListener('click', closeGuideModal);
+            els.guideModal.addEventListener('click', (e) => {
+                if (e.target === els.guideModal) closeGuideModal();
+            });
+            document.querySelectorAll('.copy-snippet-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = document.getElementById(btn.dataset.copyTarget);
+                    if (!target) return;
+                    const ok = copyTextFallback(target.textContent);
+                    showToast(ok ? 'Exemplo copiado!' : 'Erro ao copiar.', ok ? 'success' : 'error');
+                });
+            });
+
+            // Fechar modais com tecla Escape
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!els.playerModal.classList.contains('hidden')) closePlayer();
+                    else if (!els.editModal.classList.contains('hidden')) closeEditModal();
+                    else if (!els.guideModal.classList.contains('hidden')) closeGuideModal();
+                }
+            });
+
+            /* ----------------------------------------------------------------
+               15. INICIALIZAÇÃO DO HUB
+               ---------------------------------------------------------------- */
+            async function init() {
+                updateStatusUI();
+                renderAll();
+
+                // 1) Se estiver rodando em servidor local, tenta carregar ./jogos/manifest.json automaticamente
+                const manifestLoaded = await tryLoadManifest();
+                if (manifestLoaded) return;
+
+                // 2) Se houver handle salvo no IndexedDB (de sessão anterior), verifica permissão
+                if ('showDirectoryPicker' in window) {
+                    const saved = await loadDirHandle();
+                    if (saved) {
+                        try {
+                            const perm = await saved.queryPermission({ mode: 'read' });
+                            if (perm === 'granted') {
+                                state.dirHandle = saved;
+                                state.relativeBasePath = './' + saved.name;
+                                await scanDirectoryHandle(saved, { silent: false });
+                                startAutoSync();
+                            } else {
+                                state.savedHandle = saved;
+                                els.savedFolderName.textContent = saved.name || 'jogos';
+                                els.reconnectBanner.classList.remove('hidden');
+                            }
+                        } catch (e) {
+                            console.warn('Erro ao consultar handle salvo:', e);
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('load', init);
+        })();
+    </script>
+</body>
+</html>
